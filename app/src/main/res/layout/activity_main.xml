@@ -4,30 +4,171 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="horizontal"
+    android:orientation="vertical"
     android:background="@color/white"
     tools:context=".MainActivity">
 
-    <Button
-        android:id="@+id/loginDugme"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:text="@string/loginText"
-        android:textAlignment="center"
-        android:backgroundTint="@color/purple_700"
-        android:textColor="@color/white"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
 
-    <Button
+        <LinearLayout
+            android:id="@+id/layoutRegisterPolja"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/usernameLabelReg"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:text="@string/usernameText"
+                android:textAlignment="center"
+                android:layout_weight="1"/>
+            <EditText
+                android:id="@+id/usernameUnosReg"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:hint="@string/usernameText"
+                android:inputType="text"
+                android:layout_weight="1"/>
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/layoutEmailPoljaReg"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/emailLabel"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:text="@string/emailText"
+                android:textAlignment="center"
+                android:layout_weight="1"/>
+            <EditText
+                android:id="@+id/emailUnos"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:hint="@string/emailText"
+                android:inputType="text"
+                android:layout_weight="1"/>
+        </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/layoutPasswordPoljaReg"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:backgroundTint="@color/purple_700"
-        android:textColor="@color/white"
-        android:layout_weight="1"
-        android:text="@string/registerText"
-        android:textAlignment="center"/>
+        android:orientation="horizontal"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/passwordLabelReg"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:text="@string/passwordText"
+            android:textAlignment="center"
+            android:layout_weight="1"/>
+        <EditText
+            android:id="@+id/passwordUnosReg"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:hint="@string/passwordText"
+            android:inputType="text"
+            android:layout_weight="1"/>
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/registerFormaPotvrda"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <Button
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:gravity="center"
+            android:text="@string/registerText"
+            android:textColor="@color/white"/>
+
+    </LinearLayout>
+
+
+
+
+
+
+
+    <LinearLayout
+        android:id="@+id/layoutLoginPolja"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+    <EditText
+        android:id="@+id/usernameText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="@string/usernameText"
+        android:inputType="text"
+        android:textColorHint="@color/gray"
+        />
+
+    <EditText
+        android:id="@+id/passText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="@string/passwordText"
+        android:textColorHint="@color/gray"
+        android:inputType="text"
+        />
+            <LinearLayout
+                android:id="@+id/loginDugmeForma"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <Button
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/loginText"
+                    android:layout_gravity="center"
+                    android:gravity="center"/>
+
+            </LinearLayout>
+        </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/layoutDugmici"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:visibility="visible">
+
+        <Button
+            android:id="@+id/loginDugme"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:backgroundTint="@color/purple_700"
+            android:onClick="formChangeLoginButtonPress"
+            android:text="@string/loginText"
+            android:textAlignment="center"
+            android:textColor="@color/white" />
+
+        <Button
+            android:id="@+id/registerDugme"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:backgroundTint="@color/purple_700"
+            android:onClick="formChangeRegisterButtonPress"
+            android:text="@string/registerText"
+            android:textAlignment="center"
+            android:textColor="@color/white" />
+</LinearLayout>
 </LinearLayout>
