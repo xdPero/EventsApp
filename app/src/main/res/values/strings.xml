@@ -7,4 +7,9 @@
     <string name="usernameText">Username</string>
     <string name="passwordText">Password</string>
     <string name="emailText">Email</string>
+    <string name="Welcome">Welcome</string>
+    <string name="NoEvents">No upcoming events</string>
+    <string name="Events">Events</string>
+    <string name="MyEvents">My Events</string>
+    <string name="Friends">Friends</string>
 </resources>

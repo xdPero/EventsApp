@@ -2,10 +2,12 @@ package petar.nikolic.eventsApp;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.text.Layout;
 import android.view.View;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.LinearLayout;
 
 public class MainActivity extends AppCompatActivity {
@@ -33,9 +35,26 @@ public class MainActivity extends AppCompatActivity {
         passLay.setVisibility(View.VISIBLE);
         LinearLayout registerPotvrda = findViewById(R.id.registerFormaPotvrda);
         registerPotvrda.setVisibility(View.VISIBLE);
-
     }
 
+    public void loginConfirmation(View v)
+    {
+        EditText usernameInput = findViewById(R.id.usernameText);
+        EditText passwordInput = findViewById(R.id.passText);
+
+        String username = usernameInput.getText().toString().trim();
+        String password = passwordInput.getText().toString().trim();
+
+        if (username.equals("admin") && password.equals("admin")){
+            Intent intent = new Intent(MainActivity.this, EventsActivity.class);
+            Bundle bundle = new Bundle();
+            bundle.putString("username", username);
+            intent.putExtras(bundle);
+            startActivity(intent);
+        }
+
+
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {

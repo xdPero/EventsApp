@@ -74,7 +74,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:hint="@string/passwordText"
-            android:inputType="text"
+            android:inputType="textPassword"
             android:layout_weight="1"/>
     </LinearLayout>
 
@@ -95,17 +95,13 @@
 
     </LinearLayout>
 
-
-
-
-
-
-
     <LinearLayout
         android:id="@+id/layoutLoginPolja"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
         android:visibility="gone">
 
     <EditText
@@ -115,6 +111,8 @@
         android:hint="@string/usernameText"
         android:inputType="text"
         android:textColorHint="@color/gray"
+        android:backgroundTint="@color/gray"
+        android:textColor="@color/black"
         />
 
     <EditText
@@ -123,7 +121,9 @@
         android:layout_height="wrap_content"
         android:hint="@string/passwordText"
         android:textColorHint="@color/gray"
-        android:inputType="text"
+        android:backgroundTint="@color/gray"
+        android:inputType="textPassword"
+        android:textColor="@color/black"
         />
             <LinearLayout
                 android:id="@+id/loginDugmeForma"
@@ -137,6 +137,8 @@
                     android:layout_height="wrap_content"
                     android:text="@string/loginText"
                     android:layout_gravity="center"
+                    android:onClick="loginConfirmation"
+                    android:textColor="@color/white"
                     android:gravity="center"/>
 
             </LinearLayout>
