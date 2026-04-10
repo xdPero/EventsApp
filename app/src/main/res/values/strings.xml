@@ -12,4 +12,7 @@
     <string name="Events">Events</string>
     <string name="MyEvents">My Events</string>
     <string name="Friends">Friends</string>
+    <string name="InterestedEvents">Interested Events</string>
+    <string name="AttendingEvents">Attending Events</string>
+    <string name="MyProfile">My Profile</string>
 </resources>
