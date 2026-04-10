@@ -29,4 +29,14 @@
             }
 
         }
+        public void openPasswordChange(View v)
+        {
+            Intent intent = new Intent(ProfileActivity.this, PasswordActivity.class);
+            startActivity(intent);
+        }
+        public void endSessionClick(View v)
+        {
+            Intent intent = new Intent(ProfileActivity.this, MainActivity.class);
+            startActivity(intent);
+        }
     }

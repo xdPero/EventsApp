@@ -18,4 +18,8 @@
     <string name="sampleUsername">admin</string>
     <string name="sampleEmail">admin@gmail.com</string>
     <string name="endSession">End Session</string>
+    <string name="changePassword">Change Password</string>
+    <string name="currentPassword">Current Password</string>
+    <string name="newPassword">New Password</string>
+    <string name="saveText">Save</string>
 </resources>
