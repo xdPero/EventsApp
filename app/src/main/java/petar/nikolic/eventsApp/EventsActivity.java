@@ -29,6 +29,15 @@ public class EventsActivity extends AppCompatActivity {
         Intent intent = new Intent(EventsActivity.this, AttendingEventsActivity.class);
         startActivity(intent);
     }
+    public void myProfileClick(View v)
+    {
+        //zasad verzija
+        Intent intent = new Intent(EventsActivity.this, ProfileActivity.class);
+        intent.putExtra("username","admin");
+        intent.putExtra("email","admin@gmail.com");
+        startActivity(intent);
+
+    }
 
 
     @Override

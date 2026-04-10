@@ -15,4 +15,7 @@
     <string name="InterestedEvents">Interested Events</string>
     <string name="AttendingEvents">Attending Events</string>
     <string name="MyProfile">My Profile</string>
+    <string name="sampleUsername">admin</string>
+    <string name="sampleEmail">admin@gmail.com</string>
+    <string name="endSession">End Session</string>
 </resources>
