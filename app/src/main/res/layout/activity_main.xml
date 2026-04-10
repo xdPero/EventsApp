@@ -90,6 +90,7 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center"
             android:gravity="center"
+            android:onClick="registerConfirmation"
             android:text="@string/registerText"
             android:textColor="@color/white"/>
 

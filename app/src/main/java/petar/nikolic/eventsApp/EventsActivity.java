@@ -14,6 +14,8 @@ public class EventsActivity extends AppCompatActivity {
     {
         MyEvents fragment = new MyEvents();
         getSupportFragmentManager().beginTransaction().replace(R.id.kontejnerFragmenata, fragment).commit();
+        TextView nue = findViewById(R.id.labelNakonLogovanja);
+        nue.setVisibility(View.INVISIBLE);
     }
 
 
@@ -26,6 +28,7 @@ public class EventsActivity extends AppCompatActivity {
         TextView welcomeUserText = findViewById(R.id.loggedUser);
         String username = getIntent().getStringExtra("username");
         welcomeUserText.setText(username);
+
 
 
 
