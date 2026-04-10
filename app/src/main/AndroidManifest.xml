@@ -11,6 +11,10 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.EventsApp"
         tools:targetApi="31">
+        <activity android:name=".AttendingEventsActivity"/>
+        <activity
+            android:name=".InterestedEventsActivity"
+            android:exported="false" />
         <activity
             android:name=".EventsActivity"
             android:exported="false" />

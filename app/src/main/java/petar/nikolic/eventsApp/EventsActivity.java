@@ -3,6 +3,7 @@ package petar.nikolic.eventsApp;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
@@ -18,6 +19,16 @@ public class EventsActivity extends AppCompatActivity {
         nue.setVisibility(View.INVISIBLE);
     }
 
+    public void interestedEventsClick(View v)
+    {
+        Intent intent = new Intent(EventsActivity.this, InterestedEventsActivity.class);
+        startActivity(intent);
+    }
+    public void attendingEventsClick(View v)
+    {
+        Intent intent = new Intent(EventsActivity.this, AttendingEventsActivity.class);
+        startActivity(intent);
+    }
 
 
     @Override
@@ -28,10 +39,6 @@ public class EventsActivity extends AppCompatActivity {
         TextView welcomeUserText = findViewById(R.id.loggedUser);
         String username = getIntent().getStringExtra("username");
         welcomeUserText.setText(username);
-
-
-
-
 
 
     }
