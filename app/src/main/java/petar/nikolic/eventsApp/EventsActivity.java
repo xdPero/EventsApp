@@ -10,6 +10,8 @@ import android.widget.Button;
 import android.widget.TextView;
 
 public class EventsActivity extends AppCompatActivity {
+    String username;
+    String email;
 
     public void myEventsPritisnut(View v)
     {
@@ -24,7 +26,7 @@ public class EventsActivity extends AppCompatActivity {
         Intent intent = new Intent(EventsActivity.this, InterestedEventsActivity.class);
         startActivity(intent);
     }
-    public void attendingEventsClick(View v)
+    public void attendingEventsClick(   View v)
     {
         Intent intent = new Intent(EventsActivity.this, AttendingEventsActivity.class);
         startActivity(intent);
@@ -33,10 +35,21 @@ public class EventsActivity extends AppCompatActivity {
     {
         //zasad verzija
         Intent intent = new Intent(EventsActivity.this, ProfileActivity.class);
-        intent.putExtra("username","admin");
-        intent.putExtra("email","admin@gmail.com");
+        intent.putExtra("username",username);
+        intent.putExtra("email",email);
         startActivity(intent);
 
+    }
+    public void eventsButtonClick(View v)
+    {
+        Fragment fragment = getSupportFragmentManager().findFragmentById(R.id.kontejnerFragmenata);
+
+        if (fragment != null)
+        {
+            getSupportFragmentManager().beginTransaction().remove(fragment).commit();
+        }
+        TextView nue = findViewById(R.id.labelNakonLogovanja);
+        nue.setVisibility(View.VISIBLE);
     }
 
 
@@ -45,9 +58,11 @@ public class EventsActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_events);
 
+
         TextView welcomeUserText = findViewById(R.id.loggedUser);
-        String username = getIntent().getStringExtra("username");
-        welcomeUserText.setText(username);
+         username = getIntent().getStringExtra("username");
+         email = getIntent().getStringExtra("email");
+         welcomeUserText.setText(username);
 
 
     }

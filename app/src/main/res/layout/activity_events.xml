@@ -61,6 +61,7 @@
             android:layout_height="wrap_content"
             android:text="@string/Events"
             android:textAlignment="center"
+            android:onClick="eventsButtonClick"
             android:backgroundTint="@color/purple_700"
             android:layout_weight="1"/>
         <Button

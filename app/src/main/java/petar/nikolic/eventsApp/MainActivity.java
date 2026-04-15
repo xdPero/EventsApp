@@ -10,6 +10,7 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -47,6 +48,7 @@ public class MainActivity extends AppCompatActivity {
             Intent intent = new Intent(MainActivity.this, EventsActivity.class);
             Bundle bundle = new Bundle();
             bundle.putString("username", username);
+            bundle.putString("email", "admin@gmail.com");
             intent.putExtras(bundle);
             startActivity(intent);
         }
@@ -54,12 +56,24 @@ public class MainActivity extends AppCompatActivity {
 
     public void registerConfirmation(View v) {
         EditText usernameInput = findViewById(R.id.usernameUnosReg);
+        EditText emailInput = findViewById(R.id.emailUnos);
+        EditText passwordInput = findViewById(R.id.passwordUnosReg);
         String username = usernameInput.getText().toString().trim();
-        Intent intent = new Intent(MainActivity.this, EventsActivity.class);
-        Bundle bundle = new Bundle();
-        bundle.putString("username", username);
-        intent.putExtras(bundle);
-        startActivity(intent);
+        String email = emailInput.getText().toString().trim();
+        String password = passwordInput.getText().toString().trim();
+        if (!password.isEmpty() && !email.isEmpty() && !username.isEmpty()) {
+            Intent intent = new Intent(MainActivity.this, EventsActivity.class);
+            Bundle bundle = new Bundle();
+            bundle.putString("username", username);
+            bundle.putString("email", email);
+            intent.putExtras(bundle);
+            startActivity(intent);
+            finish();
+        }
+        else
+        {
+            Toast.makeText(this, "No fields shall be left blank", Toast.LENGTH_SHORT).show();
+        }
 
     }
     @Override

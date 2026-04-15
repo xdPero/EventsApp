@@ -12,26 +12,26 @@
 
         <Button
             android:id="@+id/interestedBtn"
-            android:layout_width="0dp"
-            android:layout_height="40dp"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="@string/InterestedEvents"
             android:onClick="interestedEventsClick"
             android:textColor="@android:color/white"
             android:backgroundTint="@color/purple_500"
-            android:textSize="13sp"
+            android:textSize="11sp"
              />
 
         <Button
             android:id="@+id/attendingBtn"
-            android:layout_width="0dp"
-            android:layout_height="40dp"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="@string/AttendingEvents"
             android:onClick="attendingEventsClick"
             android:textColor="@android:color/white"
             android:backgroundTint="@color/purple_500"
-            android:textSize="13sp"
+            android:textSize="11sp"
             />
     </LinearLayout>
 
