@@ -28,8 +28,6 @@ public class PasswordActivity extends AppCompatActivity {
         }
         oldPassword.setText("");
         newPassword.setText("");
-
-
-
+        finish();
     }
 }
