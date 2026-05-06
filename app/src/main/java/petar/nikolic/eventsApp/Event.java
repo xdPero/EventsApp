@@ -1,3 +1,5 @@
+package petar.nikolic.eventsApp;
+
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
@@ -17,9 +19,8 @@ public class Event {
     private int ratingCount;
 
     public Event(String name, String description, String location, String dateTime,
-                               String category, int imageResId, boolean isPromoted, int capacity,
-                                int attendingCount, double averageRating, int ratingCount)
-    {
+                               String category, int imageResId, boolean isPromoted, int capacity)
+    {  // ovo je specijalni dogadjaj.
         this.name = name;
         this.description = description;
         this.location = location;
@@ -28,24 +29,23 @@ public class Event {
         this.imageResId = imageResId;
         this.isPromoted = isPromoted;
         this.capacity = capacity;
-        this.attendingCount = attendingCount;
-        this.averageRating = averageRating;
-        this.ratingCount = ratingCount;
+        this.attendingCount = 0;
+        this.averageRating = 0.0;
+        this.ratingCount = 0;
     }
 
     public Event(String name, String description, String location, String dateTime,
-                    String category, int imageResId, int attendingCount,
-                        double averageRating, int ratingCount)
-    {
+                    String category, int imageResId)
+    { // ovo je regularan dogadjaj.
         this.name = name;
         this.description = description;
         this.location = location;
         this.dateTime = dateTime;
         this.category = category;
         this.imageResId = imageResId;
-        this.attendingCount = attendingCount;
-        this.averageRating = averageRating;
-        this.ratingCount = ratingCount;
+        this.attendingCount = 0;
+        this.averageRating = 0.0;
+        this.ratingCount = 0;
     }
 
     public boolean isPast(String dateTime)
