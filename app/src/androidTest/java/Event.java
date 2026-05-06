@@ -69,7 +69,7 @@ public class Event {
     public String getDateTime(){return dateTime;}
     public String getCategory(){return category;}
     public int getImageResId(){return imageResId;}
-    public boolean getisPromoted(){return isPromoted;}
+    public boolean getIsPromoted(){return isPromoted;}
     public int getCapacity(){return capacity;}
     public int getAttendingCount(){return attendingCount;}
     public double getAvgRating(){return averageRating;}
@@ -83,7 +83,7 @@ public class Event {
     public void setDateTime(String dateTime){this.dateTime=dateTime;}
     public void setCategory(String category){this.category=category;}
     public void setImageResId(int imageResId){this.imageResId=imageResId;}
-    public void setisPromoted(boolean isPromoted){this.isPromoted=isPromoted;}
+    public void setIsPromoted(boolean isPromoted){this.isPromoted=isPromoted;}
     public void setCapacity(int capacity){this.capacity=capacity;}
     public void setAttendingCount(int attendingCount){this.attendingCount=attendingCount;}
     public void setAvgRating(double averageRating){this.averageRating=averageRating;}
