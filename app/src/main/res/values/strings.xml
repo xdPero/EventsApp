@@ -22,4 +22,15 @@
     <string name="currentPassword">Current Password</string>
     <string name="newPassword">New Password</string>
     <string name="saveText">Save</string>
+    <string name="StandUp">Stand-up and Theater</string>
+    <string name="Exhibition">Exhibition</string>
+    <string name="Festival">Festival</string>
+    <string name="Concert">Concert</string>
+    <string name="Party">Party</string>
+    <string name="Sport">Sport</string>
+    <string name="Sve">Sve</string>
+    <string name="dodajEvent">Dodaj Event</string>
+    <string name="Featured">Featured</string>
+
+
 </resources>

@@ -12,7 +12,8 @@
     <LinearLayout
         android:id="@+id/welcomeLayout"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="0dp"
+        android:layout_weight="1"
         android:orientation="vertical">
         <TextView
             android:id="@+id/welcomeLabel"
@@ -33,24 +34,14 @@
             android:textSize="16sp"
             android:textAlignment="center"/>
 
-        
-        <FrameLayout
 
+        <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
             android:id="@+id/kontejnerFragmenata"/>
     </LinearLayout>
 
-    <TextView
-        android:id="@+id/labelNakonLogovanja"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:gravity="center"
-        android:text="@string/NoEvents"
-        android:textAlignment="center"/>
-    
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="50dp"
@@ -88,7 +79,7 @@
 
 
 
-    
+
     </LinearLayout>
 </LinearLayout>
 

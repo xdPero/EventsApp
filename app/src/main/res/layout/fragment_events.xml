@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    tools:context=".EventsFragment">
+
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/sveDugme"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/Sve" />
+
+        <Button
+        android:id="@+id/partyDugme"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/Party"/>
+
+        <Button
+            android:id="@+id/festivalDugme"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/Festival"/>
+        <Button
+            android:id="@+id/sutDugme"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/StandUp"/>
+        <Button
+            android:id="@+id/ExhibitionDugme"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/Exhibition"/>
+
+        <Button
+            android:id="@+id/sportDugme"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/Sport"/>
+
+
+</LinearLayout>
+    </HorizontalScrollView>
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"/>
+
+    <Button
+        android:id="@+id/dodajEventDugme"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/dodajEvent" />
+
+    <ListView
+        android:id="@+id/listaDogadjaja"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"/>
+
+
+
+</LinearLayout>

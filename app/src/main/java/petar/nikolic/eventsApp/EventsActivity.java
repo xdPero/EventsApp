@@ -9,7 +9,8 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
 
-public class EventsActivity extends AppCompatActivity {
+public class EventsActivity extends AppCompatActivity
+{
     String username;
     String email;
 
@@ -17,8 +18,6 @@ public class EventsActivity extends AppCompatActivity {
     {
         MyEvents fragment = new MyEvents();
         getSupportFragmentManager().beginTransaction().replace(R.id.kontejnerFragmenata, fragment).commit();
-        TextView nue = findViewById(R.id.labelNakonLogovanja);
-        nue.setVisibility(View.INVISIBLE);
     }
 
     public void interestedEventsClick(View v)
@@ -48,13 +47,17 @@ public class EventsActivity extends AppCompatActivity {
         {
             getSupportFragmentManager().beginTransaction().remove(fragment).commit();
         }
-        TextView nue = findViewById(R.id.labelNakonLogovanja);
-        nue.setVisibility(View.VISIBLE);
+        //TextView nue = findViewById(R.id.labelNakonLogovanja);
+        EventsFragment eventsFrag = new EventsFragment();
+        getSupportFragmentManager().beginTransaction().replace(R.id.kontejnerFragmenata, eventsFrag).commit();
+
+
     }
 
 
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
+    protected void onCreate(Bundle savedInstanceState)
+    {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_events);
 
@@ -63,6 +66,10 @@ public class EventsActivity extends AppCompatActivity {
          username = getIntent().getStringExtra("username");
          email = getIntent().getStringExtra("email");
          welcomeUserText.setText(username);
+
+         EventsFragment fragment = new EventsFragment();
+         getSupportFragmentManager().beginTransaction().replace(R.id.kontejnerFragmenata, fragment).commit();
+
 
 
     }
