@@ -1,5 +1,6 @@
     package petar.nikolic.eventsApp;
 
+    import android.content.Intent;
     import android.graphics.Color;
     import android.os.Bundle;
     import petar.nikolic.eventsApp.AppData;
@@ -10,9 +11,6 @@
     import android.view.ViewGroup;
     import android.widget.Button;
     import android.widget.ListView;
-
-    import java.sql.Array;
-    import java.util.ArrayList;
     import java.util.List;
 
 
@@ -26,6 +24,7 @@
         private Button sutDugme;
         private Button exhibitionDugme;
         private Button sportDugme;
+        private Button kreirajEvent;
 
 
         @Override
@@ -35,12 +34,9 @@
             View view = inflater.inflate(R.layout.fragment_events, container, false);
             ListView listView = view.findViewById(R.id.listaDogadjaja);
             adapter = new EventAdapter(getContext());
-
-    // 2. POVEZIVANJE (Ovo se često zaboravi)
             listView.setAdapter(adapter);
 
-    // 3. Dodavanje podataka (Preko Factory klase kako piše u zadatku)
-            List<Event> events = AppData.getSortedEvents(); // Ili tvoja metoda za generisanje
+            List<Event> events = AppData.getSortedEvents();
             adapter.setEvents(events);
 
 
@@ -50,6 +46,17 @@
             sutDugme = view.findViewById(R.id.sutDugme);
             exhibitionDugme = view.findViewById(R.id.ExhibitionDugme);
             sportDugme = view.findViewById(R.id.sportDugme);
+            kreirajEvent=view.findViewById(R.id.dodajEventDugme);
+
+
+            kreirajEvent.setOnClickListener(new View.OnClickListener(){
+                @Override
+                public void onClick(View v){
+                    Intent intent = new Intent(getActivity(), CreateEventActivity.class);
+                    startActivity(intent);
+                }
+            });
+
 
 
             View.OnClickListener listener = this::selectButton;
@@ -61,15 +68,11 @@
             exhibitionDugme.setOnClickListener(listener);
             sportDugme.setOnClickListener(listener);
 
-            // početno stanje
             selectButton(sveDugme);
 
 
             return view;
         }
-
-
-
 
         private void selectButton(View selectedView)
         {
@@ -77,7 +80,6 @@
 
             String category = clickedButton.getText().toString();
 
-            // UI dio (boje)
             Button[] buttons = {
                     sveDugme,
                     partyDugme,
@@ -106,7 +108,5 @@
                 adapter.setEvents(AppData.getSortedEventsByCategory(category));
             }
         }
-
-
 
     }

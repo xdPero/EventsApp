@@ -1,6 +1,7 @@
 package petar.nikolic.eventsApp;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.fragment.app.Fragment;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -51,6 +52,7 @@ public class MainActivity extends AppCompatActivity {
             bundle.putString("email", "admin@gmail.com");
             intent.putExtras(bundle);
             startActivity(intent);
+            finish();
         }
     }
 
@@ -81,5 +83,6 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
     }
+
 
 }

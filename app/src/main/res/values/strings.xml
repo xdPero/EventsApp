@@ -31,6 +31,21 @@
     <string name="Sve">Sve</string>
     <string name="dodajEvent">Dodaj Event</string>
     <string name="Featured">Featured</string>
+    <string name="nazivDogadjaja">Naziv događaja</string>
+    <string name="opisDogadjaja">Opis</string>
+    <string name="lokacijaDogadjaja">Lokacija</string>
+    <string name="sablonUnosaDatuma">dd.MM.yyyy HH:mm</string>
+    <string name="promotedEvent">Promoted event</string>
+    <string name="kreirajEvent">Kreiraj event</string>
+    <string name="kapacitet">Kapacitet</string>
+
+    <string-array name="kategorijeSpinner">
+        <item>Party</item>
+        <item>Festival</item>
+        <item>Stand-Up &amp; Theater</item>
+        <item>Concert</item>
+        <item>Exhibition</item>
+    </string-array>
 
 
 </resources>

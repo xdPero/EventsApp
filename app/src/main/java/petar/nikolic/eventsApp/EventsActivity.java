@@ -14,10 +14,12 @@ public class EventsActivity extends AppCompatActivity
     String username;
     String email;
 
-    public void myEventsPritisnut(View v)
-    {
+    public void myEventsPritisnut(View v) {
         MyEvents fragment = new MyEvents();
-        getSupportFragmentManager().beginTransaction().replace(R.id.kontejnerFragmenata, fragment).commit();
+        getSupportFragmentManager().beginTransaction()
+                .replace(R.id.kontejnerFragmenata, fragment)
+                .addToBackStack(null)
+                .commit();
     }
 
     public void interestedEventsClick(View v)
@@ -73,4 +75,5 @@ public class EventsActivity extends AppCompatActivity
 
 
     }
+
 }
