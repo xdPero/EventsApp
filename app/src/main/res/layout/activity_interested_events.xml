@@ -1,21 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="horizontal"
-    tools:context=".InterestedEventsActivity">
+    android:orientation="vertical">
 
     <TextView
-        android:id="@+id/interestedEventsText"
+        android:id="@+id/tvEmptyMessage"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:text="@string/InterestedEvents"
+        android:text="@string/nemaZainteresovanih"
         android:gravity="center"
-        android:textAlignment="center"
-        android:textColor="@color/gray"
-        android:textSize="20sp"
-        android:textStyle="bold"/>
+        android:visibility="gone" />
+
+    <ListView
+        android:id="@+id/InterestedEventsList"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
 
 </LinearLayout>

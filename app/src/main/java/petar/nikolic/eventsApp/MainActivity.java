@@ -45,6 +45,12 @@ public class MainActivity extends AppCompatActivity {
         String username = usernameInput.getText().toString().trim();
         String password = passwordInput.getText().toString().trim();
 
+        if (username.isEmpty() || password.isEmpty())
+        {
+            Toast.makeText(this, "Popunite sva obavezna polja.", Toast.LENGTH_SHORT).show();
+        }
+
+
         if (username.equals("admin") && password.equals("admin")) {
             Intent intent = new Intent(MainActivity.this, EventsActivity.class);
             Bundle bundle = new Bundle();
