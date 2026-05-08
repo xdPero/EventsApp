@@ -40,6 +40,8 @@
     <string name="kapacitet">Kapacitet</string>
     <string name="nemaZainteresovanih">Nemate zainteresovanih dogadjaja</string>
 
+
+
     <string-array name="kategorijeSpinner">
         <item>Party</item>
         <item>Festival</item>

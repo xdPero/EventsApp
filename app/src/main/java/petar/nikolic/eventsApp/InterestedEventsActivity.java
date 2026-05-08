@@ -2,8 +2,11 @@ package petar.nikolic.eventsApp;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.AdapterView;
+import android.widget.Button;
 import android.widget.ListView;
 import android.widget.TextView;
 
@@ -26,10 +29,18 @@ public class InterestedEventsActivity extends AppCompatActivity {
         adapter = new EventAdapter(this);
         listView.setAdapter(adapter);
 
+        listView.setOnItemClickListener(new AdapterView.OnItemClickListener() {
+            @Override
+            public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
+                Event selectedEvent = (Event) adapter.getItem(position);
+                Intent intent = new Intent(InterestedEventsActivity.this, EventDetailsActivity.class);
+                intent.putExtra("event_name", selectedEvent.getName());
+                startActivity(intent);
+            }
+        });
         updateUI();
-
-
     }
+
 
     private void updateUI() {
         List<Event> data = AppData.interestedEvents;

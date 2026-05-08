@@ -9,6 +9,7 @@
     import android.view.LayoutInflater;
     import android.view.View;
     import android.view.ViewGroup;
+    import android.widget.AdapterView;
     import android.widget.Button;
     import android.widget.ListView;
     import java.util.List;
@@ -53,6 +54,17 @@
                 @Override
                 public void onClick(View v){
                     Intent intent = new Intent(getActivity(), CreateEventActivity.class);
+                    startActivity(intent);
+                }
+            });
+
+
+            listView.setOnItemClickListener(new AdapterView.OnItemClickListener() {
+                @Override
+                public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
+                    Event selectedEvent = (Event) adapter.getItem(position);
+                    Intent intent = new Intent(getActivity(), EventDetailsActivity.class);
+                    intent.putExtra("event_name", selectedEvent.getName());
                     startActivity(intent);
                 }
             });
