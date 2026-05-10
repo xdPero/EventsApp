@@ -76,7 +76,6 @@ public class EventsActivity extends AppCompatActivity
     }
     public void onBackPressed() {
             Toast.makeText(this, "Vec ste prijavljeni", Toast.LENGTH_SHORT).show();
-
         }
 
 

@@ -12,8 +12,8 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/predstojeciDogadjaji"
-        android:textColor="@color/gray"
-        android:textSize="14sp"
+        android:textColor="@color/purple_500"
+        android:textSize="20sp"
         android:textStyle="bold"/>
 
     <ListView
@@ -34,8 +34,8 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/prosliDogadjaji"
-        android:textColor="@color/gray"
-        android:textSize="14sp"
+        android:textColor="@color/purple_500"
+        android:textSize="20sp"
         android:textStyle="bold"/>
 
 
