@@ -7,6 +7,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.BaseAdapter;
+import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -80,6 +81,8 @@ public class EventAdapter extends BaseAdapter {
         Event event = events.get(position);
 
 
+
+
         holder.ivImage.setImageResource(event.getImageResId());
         holder.tvName.setText(event.getName());
         holder.tvCategory.setText(event.getCategory());
@@ -113,5 +116,6 @@ public class EventAdapter extends BaseAdapter {
         LinearLayout mainContainer;
         ImageView ivImage;
         TextView tvName, tvCategory, tvLoc, tvFeatured, tvCapacity, tvTime;
+        Button ocena;
     }
 }

@@ -4,19 +4,50 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="horizontal"
+    android:orientation="vertical"
     tools:context=".AttendingEventsActivity">
 
     <TextView
-        android:id="@+id/attendingEventsText"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:text="@string/AttendingEvents"
-        android:gravity="center"
-        android:textAlignment="center"
+        android:id="@+id/predstojeciDogadjaji"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/predstojeciDogadjaji"
         android:textColor="@color/gray"
-        android:textSize="20sp"
+        android:textSize="14sp"
         android:textStyle="bold"/>
+
+    <ListView
+        android:id="@+id/listaPredstojecihDogadjaja"
+        android:layout_width="wrap_content"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+    </ListView>
+
+    <TextView
+        android:id="@+id/nemaElemenata"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:visibility="invisible"/>
+
+    <TextView
+        android:id="@+id/prosliDogadjaji"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/prosliDogadjaji"
+        android:textColor="@color/gray"
+        android:textSize="14sp"
+        android:textStyle="bold"/>
+
+
+    <ListView
+        android:id="@+id/listaProslihDogadjaja"
+        android:layout_width="wrap_content"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+    </ListView>
+
+
 
 
 </LinearLayout>

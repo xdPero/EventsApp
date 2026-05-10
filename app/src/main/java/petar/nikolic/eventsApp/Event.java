@@ -50,7 +50,7 @@ public class Event {
 
     public boolean isPast(String dateTime)
     {
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm");
         LocalDateTime eventTime = LocalDateTime.parse(dateTime, formatter);
 
         return eventTime.isBefore(LocalDateTime.now());

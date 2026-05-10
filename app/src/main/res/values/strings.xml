@@ -39,6 +39,9 @@
     <string name="kreirajEvent">Kreiraj event</string>
     <string name="kapacitet">Kapacitet</string>
     <string name="nemaZainteresovanih">Nemate zainteresovanih dogadjaja</string>
+    <string name="predstojeciDogadjaji">Predstojeći događaji</string>
+    <string name="prosliDogadjaji">Prošli događaji</string>
+    <string name="Oceni">Oceni</string>
 
 
 

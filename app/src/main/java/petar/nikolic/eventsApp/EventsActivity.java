@@ -34,7 +34,6 @@ public class EventsActivity extends AppCompatActivity
     }
     public void myProfileClick(View v)
     {
-        //zasad verzija
         Intent intent = new Intent(EventsActivity.this, ProfileActivity.class);
         intent.putExtra("username",username);
         intent.putExtra("email",email);
@@ -49,7 +48,6 @@ public class EventsActivity extends AppCompatActivity
         {
             getSupportFragmentManager().beginTransaction().remove(fragment).commit();
         }
-        //TextView nue = findViewById(R.id.labelNakonLogovanja);
         EventsFragment eventsFrag = new EventsFragment();
         getSupportFragmentManager().beginTransaction().replace(R.id.kontejnerFragmenata, eventsFrag).commit();
 
