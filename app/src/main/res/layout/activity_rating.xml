@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center_horizontal"
+    android:padding="20dp">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/oceniDogadjaj"
+        android:textSize="14sp"
+        android:layout_gravity="start"
+        android:paddingBottom="5dp" />
+
+    <TextView
+        android:id="@+id/tvRatingEventName"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textSize="24sp"
+        android:layout_gravity="start"
+        android:textStyle="bold"
+        android:paddingBottom="40dp"
+        android:text="@string/nazivDogadjaja" />
+
+    <!-- Red sa zvezdicama -->
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingBottom="50dp">
+
+        <ImageButton
+            android:id="@+id/btnStar1"
+            android:layout_width="55dp"
+            android:layout_height="55dp"
+            android:src="@drawable/star"
+            android:background="@android:color/transparent"
+            android:scaleType="fitCenter"/>
+
+        <ImageButton
+            android:id="@+id/btnStar2"
+            android:layout_width="55dp"
+            android:layout_height="55dp"
+            android:src="@drawable/star"
+            android:background="@android:color/transparent"
+            android:scaleType="fitCenter"/>
+
+        <ImageButton
+            android:id="@+id/btnStar3"
+            android:layout_width="55dp"
+            android:layout_height="55dp"
+            android:src="@drawable/star"
+            android:background="@android:color/transparent"
+            android:scaleType="fitCenter" />
+
+        <ImageButton
+            android:id="@+id/btnStar4"
+            android:layout_width="55dp"
+            android:layout_height="55dp"
+            android:src="@drawable/star"
+            android:background="@android:color/transparent"
+            android:scaleType="fitCenter" />
+
+        <ImageButton
+            android:id="@+id/btnStar5"
+            android:layout_width="55dp"
+            android:layout_height="55dp"
+            android:src="@drawable/star"
+            android:background="@android:color/transparent"
+            android:scaleType="fitCenter" />
+    </LinearLayout>
+
+    <Button
+        android:id="@+id/btnPotvrdiOcenu"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/potvrdiOcenu"
+        android:backgroundTint="@color/purple_500"
+        android:textColor="@android:color/white"
+        android:textStyle="bold" />
+
+</LinearLayout>

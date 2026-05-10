@@ -7,12 +7,16 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
+import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 public class EventsActivity extends AppCompatActivity
 {
     String username;
     String email;
+
+
 
     public void myEventsPritisnut(View v) {
         MyEvents fragment = new MyEvents();
@@ -56,22 +60,26 @@ public class EventsActivity extends AppCompatActivity
 
 
     @Override
-    protected void onCreate(Bundle savedInstanceState)
-    {
+    protected void onCreate(Bundle savedInstanceState) {
+
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_events);
-
-
         TextView welcomeUserText = findViewById(R.id.loggedUser);
-         username = getIntent().getStringExtra("username");
-         email = getIntent().getStringExtra("email");
-         welcomeUserText.setText(username);
+        username = getIntent().getStringExtra("username");
+        email = getIntent().getStringExtra("email");
+        welcomeUserText.setText(username);
 
-         EventsFragment fragment = new EventsFragment();
-         getSupportFragmentManager().beginTransaction().replace(R.id.kontejnerFragmenata, fragment).commit();
-
+        EventsFragment fragment = new EventsFragment();
+        getSupportFragmentManager().beginTransaction().replace(R.id.kontejnerFragmenata, fragment).commit();
 
 
     }
+    public void onBackPressed() {
+            Toast.makeText(this, "Vec ste prijavljeni", Toast.LENGTH_SHORT).show();
+
+        }
+
+
+
 
 }

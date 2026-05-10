@@ -64,15 +64,22 @@ public class AttendingEventAdapter extends BaseAdapter {
 
         Event event = events.get(position);
 
-        // Popunjavanje podataka
         holder.tvName.setText(event.getName());
         holder.tvTime.setText(event.getDateTime());
         holder.tvLoc.setText(event.getLocation());
 
 
-        // LOGIKA ZA DUGME OCENI: Prikazuje se samo ako je događaj prošao
         if (event.isPast(event.getDateTime())) {
             holder.btnOceni.setVisibility(View.VISIBLE);
+
+
+            holder.btnOceni.setOnClickListener(v -> {
+                Intent intent = new Intent(context, RatingActivity.class);
+
+                intent.putExtra("event_name", event.getName());
+                context.startActivity(intent);
+            });
+
         } else {
             holder.btnOceni.setVisibility(View.GONE);
         }

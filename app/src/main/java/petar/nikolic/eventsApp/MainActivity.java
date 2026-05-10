@@ -17,7 +17,7 @@ public class MainActivity extends AppCompatActivity {
 
     public void formChangeLoginButtonPress(View v) {
         LinearLayout layRegLog = findViewById(R.id.layoutDugmici);
-        layRegLog.setVisibility(View.INVISIBLE);
+        layRegLog.setVisibility(View.GONE);
         LinearLayout layTextForm = findViewById(R.id.layoutLoginPolja);
         layTextForm.setVisibility(View.VISIBLE);
         LinearLayout loginDugmeForma = findViewById(R.id.loginDugmeForma);
@@ -27,7 +27,7 @@ public class MainActivity extends AppCompatActivity {
 
     public void formChangeRegisterButtonPress(View v) {
         LinearLayout layRegLog = findViewById(R.id.layoutDugmici);
-        layRegLog.setVisibility(View.INVISIBLE);
+        layRegLog.setVisibility(View.GONE);
         LinearLayout usernameLay = findViewById(R.id.layoutRegisterPolja);
         usernameLay.setVisibility(View.VISIBLE);
         LinearLayout emailLay = findViewById(R.id.layoutEmailPoljaReg);
@@ -49,8 +49,6 @@ public class MainActivity extends AppCompatActivity {
         {
             Toast.makeText(this, "Popunite sva obavezna polja.", Toast.LENGTH_SHORT).show();
         }
-
-
         if (username.equals("admin") && password.equals("admin")) {
             Intent intent = new Intent(MainActivity.this, EventsActivity.class);
             Bundle bundle = new Bundle();
@@ -88,6 +86,23 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+    }
+
+    public void onBackPressed() {
+        LinearLayout layRegLog = findViewById(R.id.layoutDugmici);
+        if (layRegLog.getVisibility() == View.GONE || layRegLog.getVisibility() == View.INVISIBLE) {
+            findViewById(R.id.layoutLoginPolja).setVisibility(View.GONE);
+            findViewById(R.id.loginDugmeForma).setVisibility(View.GONE);
+
+            findViewById(R.id.layoutRegisterPolja).setVisibility(View.GONE);
+            findViewById(R.id.layoutEmailPoljaReg).setVisibility(View.GONE);
+            findViewById(R.id.layoutPasswordPoljaReg).setVisibility(View.GONE);
+            findViewById(R.id.registerFormaPotvrda).setVisibility(View.GONE);
+
+            layRegLog.setVisibility(View.VISIBLE);
+        } else {
+            super.onBackPressed();
+        }
     }
 
 

@@ -18,11 +18,9 @@ public class AppData {
 
     static
     {
-        // --- PROMOTED DOGAĐAJI
         allEvents.add(EventFactory.createPromotedEvent("Večiti Derbi: Partizan vs CZV", "Najveća utakmica srpskog fudbala.", "Stadion JNA", "25.05.2026 19:00", "Sport", R.drawable.sport, 50000));
         allEvents.add(EventFactory.createPromotedEvent("EXIT Festival", "Nezaboravan provod", "Novi Sad", "10.07.2026 21:00", "Festival", R.drawable.festival, 20000));
-
-        // --- REGULARNI DOGAĐAJI
+        
         allEvents.add(EventFactory.createRegularEvent("Dani piva", "Kulturni događaj u Zrenjaninu", "Zrenjanin", "25.06.2026 19:00", "Festival", R.drawable.festival));
         allEvents.add(EventFactory.createRegularEvent("Kupusijada", "Poznat događaj u Futogu", "Futog", "29.06.2026 12:00", "Festival", R.drawable.festival));
         allEvents.add(EventFactory.createRegularEvent("Fontana Bajić", "Tipična studentska žurka", "Novi Sad", "29.04.2026 20:00", "Party", R.drawable.party));

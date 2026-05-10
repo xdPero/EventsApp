@@ -38,12 +38,12 @@
     <string name="promotedEvent">Promoted event</string>
     <string name="kreirajEvent">Kreiraj event</string>
     <string name="kapacitet">Kapacitet</string>
-    <string name="nemaZainteresovanih">Nemate zainteresovanih dogadjaja</string>
+    <string name="nemaZainteresovanih">Nemate zainteresovanih događaja</string>
     <string name="predstojeciDogadjaji">Predstojeći događaji</string>
     <string name="prosliDogadjaji">Prošli događaji</string>
     <string name="Oceni">Oceni</string>
-
-
+    <string name="potvrdiOcenu">Potvrdi ocenu</string>
+    <string name="oceniDogadjaj">Oceni događaj</string>
 
     <string-array name="kategorijeSpinner">
         <item>Party</item>

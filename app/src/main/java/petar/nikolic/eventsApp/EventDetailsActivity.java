@@ -11,6 +11,7 @@ import android.widget.Toast;
 public class EventDetailsActivity extends AppCompatActivity {
 
     private Event currentEvent;
+    int free;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -60,7 +61,7 @@ public class EventDetailsActivity extends AppCompatActivity {
 
         if (currentEvent.getIsPromoted()) {
             tvFreeSlots.setVisibility(View.VISIBLE);
-            int free = currentEvent.getCapacity() - currentEvent.getAttendingCount();
+            free = currentEvent.getCapacity() - currentEvent.getAttendingCount();
             String slobodnoMesta = "Slobodnih mesta: " + free + "/" + currentEvent.getCapacity();
             tvFreeSlots.setText(slobodnoMesta);
         } else {
@@ -75,9 +76,20 @@ public class EventDetailsActivity extends AppCompatActivity {
 
         btnAtt.setOnClickListener(v -> {
             if(!AppData.attendingEvents.contains(currentEvent)) {
-                AppData.attendingEvents.add(currentEvent);
+                if (free == 0) {
+                    Toast.makeText(this, "Nema vise slobodnih mjesta za dati dogadjaj", Toast.LENGTH_SHORT).show();
+                } else {
+                    currentEvent.setAttendingCount(currentEvent.getAttendingCount() + 1);
+                    free = currentEvent.getCapacity() - currentEvent.getAttendingCount();
+                    Toast.makeText(this, "Prijavili ste se na događaj.", Toast.LENGTH_SHORT).show();
+                    AppData.attendingEvents.add(currentEvent);
+                }
             }
-            Toast.makeText(this, "Prijavili ste se na događaj.", Toast.LENGTH_SHORT).show();
+            else
+            {
+                Toast.makeText(this, "Vec ste prijavljeni na ovaj događaj", Toast.LENGTH_SHORT).show();
+            }
+
         });
     }
 }

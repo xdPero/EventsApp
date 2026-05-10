@@ -1,15 +1,18 @@
 package petar.nikolic.eventsApp;
 
 import androidx.appcompat.app.AppCompatActivity;
-
-
 import android.os.Bundle;
 import android.view.View;
 import android.widget.ArrayAdapter;
+import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.Spinner;
 import android.widget.Toast;
+
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.Locale;
 
 public class CreateEventActivity extends AppCompatActivity {
 
@@ -18,7 +21,6 @@ public class CreateEventActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_create_event);
 
-
         Spinner spinner = findViewById(R.id.spinnerKategorija);
         ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(this,
                 R.array.kategorijeSpinner, android.R.layout.simple_spinner_item);
@@ -26,55 +28,81 @@ public class CreateEventActivity extends AppCompatActivity {
         spinner.setAdapter(adapter);
 
 
+        EditText etNaziv = findViewById(R.id.unosNazivaCreateEvent);
+        EditText etOpis = findViewById(R.id.opisDogadjajaCreateEvent);
+        EditText etLokacija = findViewById(R.id.unosLokacijeCreateEvent);
+        EditText etDatum = findViewById(R.id.unosDatumaCreateEvent);
+        EditText etKapacitet = findViewById(R.id.unosKapaciteta);
         CheckBox cbPromoted = findViewById(R.id.checkBoxPromoted);
-        EditText unosKapaciteta = findViewById(R.id.unosKapaciteta);
+        Button btnKreiraj = findViewById(R.id.btnKreiraj);
+
 
         cbPromoted.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            unosKapaciteta.setVisibility(isChecked ? View.VISIBLE : View.GONE);
+            etKapacitet.setVisibility(isChecked ? View.VISIBLE : View.GONE);
         });
 
 
-        findViewById(R.id.btnKreiraj).setOnClickListener(v -> {
+        btnKreiraj.setOnClickListener(v -> {
 
-            String naziv = ((EditText)findViewById(R.id.unosNazivaCreateEvent)).getText().toString();
+            String naziv = etNaziv.getText().toString().trim();
+            String opis = etOpis.getText().toString().trim();
+            String lokacija = etLokacija.getText().toString().trim();
+            String datum = etDatum.getText().toString().trim();
             String kategorija = spinner.getSelectedItem().toString();
 
-            if (naziv.isEmpty()) {
+            if (naziv.isEmpty() || lokacija.isEmpty() || datum.isEmpty()) {
                 Toast.makeText(this, "Popunite sva obavezna polja.", Toast.LENGTH_SHORT).show();
                 return;
             }
 
+            SimpleDateFormat sdf = new SimpleDateFormat("dd.MM.yyyy HH:mm", Locale.getDefault());
+            sdf.setLenient(false);
+
+            try {
+                sdf.parse(datum);
+            } catch (ParseException e) {
+                etDatum.setError("Format mora biti dd.MM.yyyy HH:mm (npr. 25.05.2026 19:00)");
+                Toast.makeText(this, "Neispravan format datuma!", Toast.LENGTH_SHORT).show();
+                return;
+            }
 
             Event noviEvent;
+
+
             if (cbPromoted.isChecked()) {
-                int kap = Integer.parseInt(unosKapaciteta.getText().toString());
-                noviEvent = EventFactory.createPromotedEvent(naziv, "Opis...", "Lokacija", "Datum", kategorija, ikonicaZaDogadjaj(kategorija), kap);
+                String kapString = etKapacitet.getText().toString().trim();
+
+
+                if (kapString.isEmpty() || Integer.parseInt(kapString) <= 0) {
+                    Toast.makeText(this, "Unesite ispravan kapacitet.", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+
+                int kap = Integer.parseInt(kapString);
+
+                noviEvent = EventFactory.createPromotedEvent(naziv, opis, lokacija, datum, kategorija, ikonicaZaDogadjaj(kategorija), kap);
             } else {
-                noviEvent = EventFactory.createRegularEvent(naziv, "Opis...", "Lokacija", "Datum", kategorija, ikonicaZaDogadjaj(kategorija));
+
+                noviEvent = EventFactory.createRegularEvent(naziv, opis, lokacija, datum, kategorija, ikonicaZaDogadjaj(kategorija));
             }
+
+
             AppData.allEvents.add(noviEvent);
+            Toast.makeText(this, "Događaj uspešno kreiran.", Toast.LENGTH_SHORT).show();
+
             finish();
         });
     }
 
     private int ikonicaZaDogadjaj(String category) {
         switch (category) {
-            case "Concert":
-                return R.drawable.concert;
-            case "Exhibition":
-                return R.drawable.exhibition;
-            case "Festival":
-                return R.drawable.festival;
-            case "Party":
-                return R.drawable.party;
-            case "Sport":
-                return R.drawable.sport;
-            case "Stand-Up & Theater":
-                return R.drawable.standup_theater;
-            default:
-                return R.drawable.party;
+            case "Concert": return R.drawable.concert;
+            case "Exhibition": return R.drawable.exhibition;
+            case "Festival": return R.drawable.festival;
+            case "Party": return R.drawable.party;
+            case "Sport": return R.drawable.sport;
+            case "Stand-Up & Theater": return R.drawable.standup_theater;
+            default: return R.drawable.party;
         }
     }
-
-
 }
