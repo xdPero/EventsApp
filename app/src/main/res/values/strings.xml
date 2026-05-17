@@ -45,6 +45,8 @@
     <string name="potvrdiOcenu">Potvrdi ocenu</string>
     <string name="oceniDogadjaj">Oceni događaj</string>
 
+
+
     <string-array name="kategorijeSpinner">
         <item>Party</item>
         <item>Festival</item>
