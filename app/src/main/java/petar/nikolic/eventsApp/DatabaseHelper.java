@@ -6,58 +6,107 @@ import android.database.sqlite.SQLiteOpenHelper;
 
 public class DatabaseHelper extends SQLiteOpenHelper {
 
+    private static final String DATABASE_NAME = "EventsApp.db";
+    private static final int DATABASE_VERSION = 1;
 
-    private static final String IME_BAZE = "EventsApp.db";
-    private static final int VERZIJA = 1;
-    public static final String TABLE_USERS = "users";   // naziv prve tabele
-    public static final String TABLE_EVENTS = "events"; //naziv druge tabele
-    public static final String COL_USERS_USER_ID = "id";
-    public static final String COL_USERS_USERNAME = "username";
-    public static final String COL_USERS_EMAIL = "email";
-    public static final String COL_USERS_PASSWORD = "password";
-    /*public static final String COL_EVENTS_USER_ID = "id";
-    public static final String COL_EVENTS_NAZIV = "naziv";
-    public static final String COL_EVENTS_OPIS = "opis";
-    public static final String COL_EVENTS_LOKACIJA = "lokacija";
-    public static final String COL_EVENTS_DATUMVREME = "datumVreme";
-    public static final String COL_EVENTS_KATEGORIJA = "kategorija";
-    public static final String COL_EVENTS_PROMOTED = "promoted";
-    public static final String COL_EVENTS_KAPACITET = "kapacitet";
-    public static final String COL_EVENTS_BRPRISUTNIH = "brojPrisutnih";
-    public static final String COL_EVENTS_PROSECNA = "prosecnaOcena";
-    public static final String COL_EVENTS_BROCENA = "brojOcena";*/
+    // users tabela
+    public static final String TABLE_USERS = "users";
+    public static final String COL_USER_ID = "id";
+    public static final String COL_USER_USERNAME = "username";
+    public static final String COL_USER_EMAIL = "email";
+    public static final String COL_USER_PASSWORD = "lozinka";
 
-    private static final String CREATE_TABLE_USERS = "CREATE TABLE " + TABLE_USERS + " ("
-            + COL_USERS_USER_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
-            + COL_USERS_USERNAME + " TEXT UNIQUE NOT NULL, "
-            + COL_USERS_EMAIL + " TEXT UNIQUE NOT NULL,"
-            + COL_USERS_PASSWORD + " TEXT NOT NULL);";
+    // events tabela
+    public static final String TABLE_EVENTS = "events";
+    public static final String COL_EVENT_ID = "id";
+    public static final String COL_EVENT_NAME = "naziv";
+    public static final String COL_EVENT_DESCRIPTION = "opis";
+    public static final String COL_EVENT_LOCATION = "lokacija";
+    public static final String COL_EVENT_DATETIME = "datumVreme";
+    public static final String COL_EVENT_CATEGORY = "kategorija";
+    public static final String COL_EVENT_PROMOTED = "promoted";
+    public static final String COL_EVENT_CAPACITY = "kapacitet";
+    public static final String COL_EVENT_ATTENDEES = "brojPrisutnih";
+    public static final String COL_EVENT_AVG_RATING = "prosecnaOcena";
+    public static final String COL_EVENT_RATINGS_COUNT = "brojOcena";
 
-    private static final String CREATE_TABLE_EVENTS =
-            "CREATE TABLE events (" +
-                    "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
-                    "naziv TEXT NOT NULL, " +
-                    "opis TEXT, " +
-                    "lokacija TEXT NOT NULL, " +
-                    "datumVreme TEXT NOT NULL, " +
-                    "kategorija TEXT NOT NULL, " +
-                    "promoted INTEGER DEFAULT 0 CHECK(promoted IN (0,1)), " +
-                    "kapacitet INTEGER DEFAULT 0 CHECK(kapacitet >= 0), " +
-                    "brojPrisutnih INTEGER DEFAULT 0 CHECK(brojPrisutnih >= 0), " +
-                    "prosecnaOcena REAL DEFAULT 0 CHECK(prosecnaOcena BETWEEN 0 AND 5), " +
-                    "brojOcena INTEGER DEFAULT 0 CHECK(brojOcena >= 0), " +
-                    "CHECK(promoted = 0 OR kapacitet > 0), " +
-                    "CHECK(promoted = 0 OR brojPrisutnih <= kapacitet)" +
-                    ");";
+    // attendance tabela
+    public static final String TABLE_ATTENDANCE = "attendance";
+    public static final String COL_ATT_ID = "id";
+    public static final String COL_ATT_USER_ID = "userId";
+    public static final String COL_ATT_EVENT_ID = "eventId";
+    public static final String COL_ATT_PRESENCE = "prisustvo";
+
+    // ratings tabela
+    public static final String TABLE_RATINGS = "ratings";
+    public static final String COL_RATING_ID = "id";
+    public static final String COL_RATING_USER_ID = "userId";
+    public static final String COL_RATING_EVENT_ID = "eventId";
+    public static final String COL_RATING_VALUE = "rating";
 
     public DatabaseHelper(Context context) {
-        super(context, IME_BAZE, null, VERZIJA);
+        super(context, DATABASE_NAME, null, DATABASE_VERSION);
     }
 
     @Override
     public void onCreate(SQLiteDatabase sqLiteDatabase) {
-        sqLiteDatabase.execSQL(CREATE_TABLE_USERS);
-        sqLiteDatabase.execSQL(CREATE_TABLE_EVENTS);
+        //users tabela
+        String CREATE_USERS_TABLE = "CREATE TABLE " + TABLE_USERS + " ("
+                + COL_USER_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + COL_USER_USERNAME + " TEXT UNIQUE NOT NULL, "
+                + COL_USER_EMAIL + " TEXT UNIQUE NOT NULL, "
+                + COL_USER_PASSWORD + " TEXT NOT NULL"
+                + ");";
+        sqLiteDatabase.execSQL(CREATE_USERS_TABLE);
+
+    //events tabela
+        String CREATE_EVENTS_TABLE = "CREATE TABLE " + TABLE_EVENTS + " ("
+                + COL_EVENT_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + COL_EVENT_NAME + " TEXT NOT NULL, "
+                + COL_EVENT_DESCRIPTION + " TEXT, "
+                + COL_EVENT_LOCATION + " TEXT NOT NULL, "
+                + COL_EVENT_DATETIME + " TEXT NOT NULL, "
+                + COL_EVENT_CATEGORY + " TEXT NOT NULL, "
+                + COL_EVENT_PROMOTED + " INTEGER DEFAULT 0, "
+                + COL_EVENT_CAPACITY + " INTEGER DEFAULT 0, "
+                + COL_EVENT_ATTENDEES + " INTEGER DEFAULT 0, "
+                + COL_EVENT_AVG_RATING + " REAL DEFAULT 0, "
+                + COL_EVENT_RATINGS_COUNT + " INTEGER DEFAULT 0, "
+                + "CHECK (" + COL_EVENT_PROMOTED + " IN (0, 1)), "
+                + "CHECK (" + COL_EVENT_CAPACITY + " >= 0), "
+                + "CHECK (" + COL_EVENT_ATTENDEES + " >= 0), "
+                + "CHECK (" + COL_EVENT_AVG_RATING + " BETWEEN 0 AND 5), "
+                + "CHECK (" + COL_EVENT_RATINGS_COUNT + " >= 0), "
+                + "CHECK (" + COL_EVENT_PROMOTED + " = 0 OR " + COL_EVENT_CAPACITY + " > 0), "
+                + "CHECK (" + COL_EVENT_PROMOTED + " = 0 OR " + COL_EVENT_ATTENDEES + " <= " + COL_EVENT_CAPACITY + ")"
+                + ");";
+        sqLiteDatabase.execSQL(CREATE_EVENTS_TABLE);
+
+        //attendance tabela
+        String CREATE_ATTENDANCE_TABLE = "CREATE TABLE " + TABLE_ATTENDANCE + " ("
+                + COL_ATT_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + COL_ATT_USER_ID + " INTEGER NOT NULL, "
+                + COL_ATT_EVENT_ID + " INTEGER NOT NULL, "
+                + COL_ATT_PRESENCE + " TEXT NOT NULL, "
+                + "FOREIGN KEY(" + COL_ATT_USER_ID + ") REFERENCES " + TABLE_USERS + "(" + COL_USER_ID + "), "
+                + "FOREIGN KEY(" + COL_ATT_EVENT_ID + ") REFERENCES " + TABLE_EVENTS + "(" + COL_EVENT_ID + "), "
+                + "CHECK (" + COL_ATT_PRESENCE + " IN ('ZAINTERESOVAN', 'PRISUSTVUJE')), "
+                + "UNIQUE(" + COL_ATT_USER_ID + ", " + COL_ATT_EVENT_ID + ")"
+                + ");";
+        sqLiteDatabase.execSQL(CREATE_ATTENDANCE_TABLE);
+
+        //ratings tabela
+        String CREATE_RATINGS_TABLE = "CREATE TABLE " + TABLE_RATINGS + " ("
+                + COL_RATING_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + COL_RATING_USER_ID + " INTEGER NOT NULL, "
+                + COL_RATING_EVENT_ID + " INTEGER NOT NULL, "
+                + COL_RATING_VALUE + " INTEGER NOT NULL, "
+                + "FOREIGN KEY(" + COL_RATING_USER_ID + ") REFERENCES " + TABLE_USERS + "(" + COL_USER_ID + "), "
+                + "FOREIGN KEY(" + COL_RATING_EVENT_ID + ") REFERENCES " + TABLE_EVENTS + "(" + COL_EVENT_ID + "), "
+                + "CHECK (" + COL_RATING_VALUE + " BETWEEN 1 AND 5), "
+                + "UNIQUE(" + COL_RATING_USER_ID + ", " + COL_RATING_EVENT_ID + ")"
+                + ");";
+        sqLiteDatabase.execSQL(CREATE_RATINGS_TABLE);
     }
 
     @Override
@@ -68,6 +117,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     @Override
     public void onUpgrade(SQLiteDatabase sqLiteDatabase, int i, int i1) {
+        sqLiteDatabase.execSQL("DROP TABLE IF EXISTS " + TABLE_RATINGS);
+        sqLiteDatabase.execSQL("DROP TABLE IF EXISTS " + TABLE_ATTENDANCE);
         sqLiteDatabase.execSQL("DROP TABLE IF EXISTS " + TABLE_EVENTS);
         sqLiteDatabase.execSQL("DROP TABLE IF EXISTS " + TABLE_USERS);
         onCreate(sqLiteDatabase);
