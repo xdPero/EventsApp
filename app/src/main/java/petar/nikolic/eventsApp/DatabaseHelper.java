@@ -215,9 +215,9 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 {"Lovefest", "Muzički vikend u Vrnjačkoj Banji", "Vrnjačka Banja", "06.08.2026 20:00", "Festival", "0", "0"},
 
 
-                {"Godišnje Fore", "Veče stand-up komedije", "Pozorište mladih", "05.11.2026 20:00", "Stand-Up & Theater", "1", "200"},
-                {"Gospođa Ministarka", "Predstava po delu Branislava Nušića", "Srpsko narodno pozorište", "18.06.2026 19:30", "Stand-Up & Theater", "1", "500"},
-                {"Pub Kviz: Opšte Znanje", "Skupi ekipu i pokaži znanje", "Beer Garden", "12.06.2026 20:00", "Stand-Up & Theater", "0", "0"},
+                {"Godišnje Fore", "Veče stand-up komedije", "Pozorište mladih", "05.11.2026 20:00", "Stand-Up and Theater", "1", "200"},
+                {"Gospođa Ministarka", "Predstava po delu Branislava Nušića", "Srpsko narodno pozorište", "18.06.2026 19:30", "Stand-Up and Theater", "1", "500"},
+                {"Pub Kviz: Opšte Znanje", "Skupi ekipu i pokaži znanje", "Beer Garden", "12.06.2026 20:00", "Stand-Up and Theater", "0", "0"},
 
 
                 {"Koncert Partibrejkersa", "Čist rock and roll spektakl", "Dom Omladine", "05.06.2026 21:00", "Concert", "1", "1200"},
@@ -227,7 +227,12 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
                 {"Beogradski Sajam Knjiga", "Međunarodni sajam knjiga", "Beogradski Sajam", "25.10.2026 10:00", "Exhibition", "0", "0"},
                 {"Izložba: Teslin Svet", "Interaktivna postavka o Nikoli Tesli", "Muzej Nikole Tesle", "15.06.2026 11:00", "Exhibition", "1", "150"},
-                {"Noć Muzeja", "Besplatan ulaz uz studentski indeks", "Razne lokacije", "16.05.2026 17:00", "Exhibition", "0", "0"}
+                {"Noć Muzeja", "Besplatan ulaz uz studentski indeks", "Razne lokacije", "16.05.2026 17:00", "Exhibition", "0", "0"},
+
+
+                {"Veciti Derbi: Partizan vs CZV", "Najveca utakmica srpskog fudbala", "Stadion JNA", "25.05.2026 19:00", "Sport", "1", "50000"},
+                {"Basket 3x3: Studentski Dom", "Turnir u krugu doma Studenjak", "Studentski Dom", "18.05.2026 16:00", "Sport", "0", "0"},
+                {"Turnir u malom fudbalu", "Humanitarni studentski turnir", "Djačko Igralište", "02.06.2026 17:30", "Sport", "0", "0"}
         };
 
         for (String[] event : initialEvents) {
@@ -270,7 +275,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             imageRes = R.drawable.concert;
         } else if (kategorija.equalsIgnoreCase("Exhibition")) {
             imageRes = R.drawable.exhibition;
-        } else if (kategorija.equalsIgnoreCase("Stand-Up & Theater") || kategorija.equalsIgnoreCase("Stand-Up And Theater")) {
+        } else if (kategorija.equalsIgnoreCase("Stand-Up and Theater") || kategorija.equalsIgnoreCase("Stand-Up And Theater")) {
             imageRes = R.drawable.standup_theater;
         } else if (kategorija.equalsIgnoreCase("Sport")) {
             imageRes = R.drawable.sport;

@@ -95,11 +95,11 @@
             return view;
         }
 
-        private void selectButton(View selectedView)
-        {
+        private void selectButton(View selectedView) {
             Button clickedButton = (Button) selectedView;
 
-            String category = clickedButton.getText().toString();
+            // Uzimamo tekst sa dugmeta i čistimo eventualne skrivene razmake na početku/kraju
+            String category = clickedButton.getText().toString().trim();
 
             Button[] buttons = {
                     sveDugme,
@@ -110,8 +110,7 @@
                     sportDugme
             };
 
-            for (Button b : buttons)
-            {
+            for (Button b : buttons) {
                 b.setBackgroundColor(Color.BLACK);
                 b.setTextColor(Color.WHITE);
             }
@@ -119,13 +118,20 @@
             clickedButton.setBackgroundColor(Color.parseColor("#8000FF"));
             clickedButton.setTextColor(Color.WHITE);
 
-            // FILTER
-            if(category.equalsIgnoreCase("Sve"))
-            {
+
+            if (clickedButton == sveDugme) {
                 adapter.setEvents(dbHelper.getSortedEvents());
             }
-            else
-            {
+
+            else if (clickedButton == sutDugme) {
+
+                adapter.setEvents(dbHelper.getSortedEventsByCategory("Stand-Up and Theater"));
+            }
+            else if (clickedButton == sportDugme) {
+
+                adapter.setEvents(dbHelper.getSortedEventsByCategory("Sport"));
+            }
+            else {
                 adapter.setEvents(dbHelper.getSortedEventsByCategory(category));
             }
         }
