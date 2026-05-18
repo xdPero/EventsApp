@@ -15,6 +15,7 @@ public class EventsActivity extends AppCompatActivity
 {
     String username;
     String email;
+    int userId;
 
 
 
@@ -40,6 +41,7 @@ public class EventsActivity extends AppCompatActivity
     {
         Intent intent = new Intent(EventsActivity.this, ProfileActivity.class);
         intent.putExtra("username",username);
+        intent.putExtra("userId", userId);
         intent.putExtra("email",email);
         startActivity(intent);
 
@@ -67,6 +69,7 @@ public class EventsActivity extends AppCompatActivity
         TextView welcomeUserText = findViewById(R.id.loggedUser);
         username = getIntent().getStringExtra("username");
         email = getIntent().getStringExtra("email");
+        userId = getIntent().getIntExtra("userId", -1);
         welcomeUserText.setText(username);
 
         EventsFragment fragment = new EventsFragment();

@@ -47,16 +47,19 @@ public class MainActivity extends AppCompatActivity {
         String username = usernameInput.getText().toString().trim();
         String password = passwordInput.getText().toString().trim();
 
-        if (username.isEmpty() || password.isEmpty())
-        {
+        if (username.isEmpty() || password.isEmpty()) {
             Toast.makeText(this, "Popunite sva obavezna polja.", Toast.LENGTH_SHORT).show();
+            return;
         }
+
         Cursor cursor = dbHelper.loginUser(username, password);
-        if (cursor != null){
+
+        if (cursor != null) {
             int idIndex = cursor.getColumnIndexOrThrow(DatabaseHelper.COL_USER_ID);
-            int emailIndex = cursor.getColumnIndexOrThrow(DatabaseHelper.COL_USER_EMAIL);
             int userId = cursor.getInt(idIndex);
-            String email = cursor.getString(emailIndex);
+            String email = dbHelper.getEmailByUsername(username);
+
+            cursor.close();
 
             Intent intent = new Intent(MainActivity.this, EventsActivity.class);
             Bundle bundle = new Bundle();
@@ -66,9 +69,7 @@ public class MainActivity extends AppCompatActivity {
             intent.putExtras(bundle);
             startActivity(intent);
             finish();
-        }
-        else
-        {
+        } else {
             Toast.makeText(this, "Neispravno korisničko ime ili lozinka", Toast.LENGTH_SHORT).show();
         }
     }

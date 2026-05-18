@@ -183,5 +183,20 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return id;
     }
 
+    public String getEmailByUsername(String username) {
+        SQLiteDatabase db = this.getReadableDatabase();
+
+        String query = "SELECT " + COL_USER_EMAIL + " FROM " + TABLE_USERS + " WHERE " + COL_USER_USERNAME + " = ?";
+        Cursor cursor = db.rawQuery(query, new String[]{username});
+
+        String email = null;
+        if (cursor != null && cursor.moveToFirst()) {
+            int emailIndex = cursor.getColumnIndexOrThrow(COL_USER_EMAIL);
+            email = cursor.getString(emailIndex);
+            cursor.close();
+        }
+        return email;
+    }
+
 
 }

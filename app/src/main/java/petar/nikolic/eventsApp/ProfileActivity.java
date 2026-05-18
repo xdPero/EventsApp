@@ -9,6 +9,10 @@
 
     public class ProfileActivity extends AppCompatActivity {
 
+        int userId;
+        String username;
+        String email;
+
         @Override
         protected void onCreate(Bundle savedInstanceState) {
             super.onCreate(savedInstanceState);
@@ -17,8 +21,9 @@
             TextView profileUsername = findViewById(R.id.profileUsername);
             TextView profileEmail = findViewById(R.id.profileMail);
 
-            String username = getIntent().getStringExtra("username");
-            String email = getIntent().getStringExtra("email");
+            username = getIntent().getStringExtra("username");
+            email = getIntent().getStringExtra("email");
+            userId = getIntent().getIntExtra("userId", -1);
 
             if (username != null) {
                 profileUsername.setText(username);
@@ -32,6 +37,10 @@
         public void openPasswordChange(View v)
         {
             Intent intent = new Intent(ProfileActivity.this, PasswordActivity.class);
+            Bundle bundle = new Bundle();
+            bundle.putInt("userId", userId);
+            bundle.putString("username", username);
+            intent.putExtras(bundle);
             startActivity(intent);
         }
         public void endSessionClick(View v)
