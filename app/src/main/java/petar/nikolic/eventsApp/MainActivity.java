@@ -4,6 +4,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
 
 import android.content.Intent;
+import android.database.Cursor;
 import android.os.Bundle;
 import android.text.Layout;
 import android.view.View;
@@ -14,6 +15,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 public class MainActivity extends AppCompatActivity {
+    private DatabaseHelper dbHelper;
 
     public void formChangeLoginButtonPress(View v) {
         LinearLayout layRegLog = findViewById(R.id.layoutDugmici);
@@ -49,27 +51,16 @@ public class MainActivity extends AppCompatActivity {
         {
             Toast.makeText(this, "Popunite sva obavezna polja.", Toast.LENGTH_SHORT).show();
         }
-        if (username.equals("admin") && password.equals("admin")) {
-            Intent intent = new Intent(MainActivity.this, EventsActivity.class);
-            Bundle bundle = new Bundle();
-            bundle.putString("username", username);
-            bundle.putString("email", "admin@gmail.com");
-            intent.putExtras(bundle);
-            startActivity(intent);
-            finish();
-        }
-    }
+        Cursor cursor = dbHelper.loginUser(username, password);
+        if (cursor != null){
+            int idIndex = cursor.getColumnIndexOrThrow(DatabaseHelper.COL_USER_ID);
+            int emailIndex = cursor.getColumnIndexOrThrow(DatabaseHelper.COL_USER_EMAIL);
+            int userId = cursor.getInt(idIndex);
+            String email = cursor.getString(emailIndex);
 
-    public void registerConfirmation(View v) {
-        EditText usernameInput = findViewById(R.id.usernameUnosReg);
-        EditText emailInput = findViewById(R.id.emailUnos);
-        EditText passwordInput = findViewById(R.id.passwordUnosReg);
-        String username = usernameInput.getText().toString().trim();
-        String email = emailInput.getText().toString().trim();
-        String password = passwordInput.getText().toString().trim();
-        if (!password.isEmpty() && !email.isEmpty() && !username.isEmpty()) {
             Intent intent = new Intent(MainActivity.this, EventsActivity.class);
             Bundle bundle = new Bundle();
+            bundle.putInt("userId", userId);
             bundle.putString("username", username);
             bundle.putString("email", email);
             intent.putExtras(bundle);
@@ -78,14 +69,45 @@ public class MainActivity extends AppCompatActivity {
         }
         else
         {
-            Toast.makeText(this, "No fields shall be left blank", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Neispravno korisničko ime ili lozinka", Toast.LENGTH_SHORT).show();
         }
+    }
 
+    public void registerConfirmation(View v) {
+        EditText usernameInput = findViewById(R.id.usernameUnosReg);
+        EditText emailInput = findViewById(R.id.emailUnos);
+        EditText passwordInput = findViewById(R.id.passwordUnosReg);
+
+        String username = usernameInput.getText().toString().trim();
+        String email = emailInput.getText().toString().trim();
+        String password = passwordInput.getText().toString().trim();
+
+        if (username.isEmpty() || email.isEmpty() || password.isEmpty()) {
+            Toast.makeText(this, "No fields shall be left blank", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        boolean registerConfirm = dbHelper.registerUser(username, email, password);
+        if (!registerConfirm)
+        {
+            Toast.makeText(this, "Register not valid", Toast.LENGTH_SHORT).show();
+        }
+        else {
+            int userId = dbHelper.getUserIdByUsername(username);
+            Intent intent = new Intent(MainActivity.this, EventsActivity.class);
+            Bundle bundle = new Bundle();
+            bundle.putInt("userId", userId);
+            bundle.putString("username", username);
+            bundle.putString("email", email);
+            intent.putExtras(bundle);
+            startActivity(intent);
+            finish();
+        }
     }
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+        dbHelper = new DatabaseHelper(this);
     }
 
     public void onBackPressed() {

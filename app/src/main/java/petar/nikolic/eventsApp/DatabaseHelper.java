@@ -1,6 +1,8 @@
 package petar.nikolic.eventsApp;
 
+import android.content.ContentValues;
 import android.content.Context;
+import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 
@@ -123,4 +125,63 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         sqLiteDatabase.execSQL("DROP TABLE IF EXISTS " + TABLE_USERS);
         onCreate(sqLiteDatabase);
     }
+
+    public Cursor loginUser(String username, String password)
+    {
+        SQLiteDatabase db = this.getReadableDatabase();
+        String query = "SELECT " + COL_USER_ID + ", " + COL_USER_PASSWORD + " FROM " + TABLE_USERS
+                + " WHERE " + COL_USER_USERNAME + " = ?";
+
+        Cursor cursor = db.rawQuery(query, new String[]{username});
+
+        if (cursor != null && cursor.moveToFirst())
+        {
+            int passIndex = cursor.getColumnIndexOrThrow(COL_USER_PASSWORD);
+            String hashedPassword = cursor.getString(passIndex);
+
+            if (PasswordHasher.verifyPassword(password, hashedPassword))
+            {
+                return cursor;
+            }
+        }
+        if (cursor!=null) cursor.close();
+        return null;
+    }
+    public boolean updatePassword(int userId, String newPassword)
+    {
+        SQLiteDatabase db = this.getWritableDatabase();
+        String newHashedPassword = PasswordHasher.hashPassword(newPassword);
+        ContentValues cv = new ContentValues();
+        cv.put(COL_USER_PASSWORD, newHashedPassword);
+        int rows = db.update(TABLE_USERS, cv, COL_USER_ID + " = ?", new String[]{String.valueOf(userId)});
+        return rows>0;
+    }
+    public boolean registerUser(String username, String email, String password)
+    {
+        SQLiteDatabase db = this.getWritableDatabase();
+        String hashedPass = PasswordHasher.hashPassword(password);
+        ContentValues cv = new ContentValues();
+
+        cv.put(COL_USER_USERNAME, username);
+        cv.put(COL_USER_EMAIL, email);
+        cv.put(COL_USER_PASSWORD, hashedPass);
+        long rezultat = db.insert(TABLE_USERS, null,cv);
+        return rezultat != -1;
+
+    }
+
+    public int getUserIdByUsername(String username) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        String query = "SELECT " + COL_USER_ID + " FROM " + TABLE_USERS + " WHERE " + COL_USER_USERNAME + " = ?";
+        Cursor cursor = db.rawQuery(query, new String[]{username});
+
+        int id = -1;
+        if (cursor != null && cursor.moveToFirst()) {
+            id = cursor.getInt(cursor.getColumnIndexOrThrow(COL_USER_ID));
+            cursor.close();
+        }
+        return id;
+    }
+
+
 }
