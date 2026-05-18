@@ -19,6 +19,9 @@
     public class EventsFragment extends Fragment {
 
         private EventAdapter adapter;
+        private DatabaseHelper dbHelper;
+        private int userId;
+
         private Button sveDugme;
         private Button partyDugme;
         private Button festivalDugme;
@@ -34,10 +37,15 @@
 
             View view = inflater.inflate(R.layout.fragment_events, container, false);
             ListView listView = view.findViewById(R.id.listaDogadjaja);
-            adapter = new EventAdapter(getContext());
+
+            dbHelper = new DatabaseHelper(getContext());
+            if (getActivity() != null && getActivity().getIntent() != null) {
+                userId = getActivity().getIntent().getIntExtra("userId", -1);
+            }
+            adapter = new EventAdapter(getContext(), userId);
             listView.setAdapter(adapter);
 
-            List<Event> events = AppData.getSortedEvents();
+            List<Event> events = dbHelper.getSortedEvents();
             adapter.setEvents(events);
 
 
@@ -54,6 +62,7 @@
                 @Override
                 public void onClick(View v){
                     Intent intent = new Intent(getActivity(), CreateEventActivity.class);
+                    intent.putExtra("userId", userId);
                     startActivity(intent);
                 }
             });
@@ -113,11 +122,11 @@
             // FILTER
             if(category.equalsIgnoreCase("Sve"))
             {
-                adapter.setEvents(AppData.getSortedEvents());
+                adapter.setEvents(dbHelper.getSortedEvents());
             }
             else
             {
-                adapter.setEvents(AppData.getSortedEventsByCategory(category));
+                adapter.setEvents(dbHelper.getSortedEventsByCategory(category));
             }
         }
 

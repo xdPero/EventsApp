@@ -6,6 +6,9 @@ import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "EventsApp.db";
@@ -109,6 +112,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 + "UNIQUE(" + COL_RATING_USER_ID + ", " + COL_RATING_EVENT_ID + ")"
                 + ");";
         sqLiteDatabase.execSQL(CREATE_RATINGS_TABLE);
+        insertInitialEvents(sqLiteDatabase);
     }
 
     @Override
@@ -197,6 +201,159 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         }
         return email;
     }
+
+    private void insertInitialEvents(SQLiteDatabase db) {
+        String[][] initialEvents = {
+
+                {"Fontana Bajić", "Tradicionalna studentska žurka", "Studentski dom Bajić", "29.05.2026 21:00", "Party", "0", "0"},
+                {"Brucošijada na Sajmu", "Doček nove generacije studenata", "Novosadski Sajam", "15.10.2026 22:00", "Party", "1", "1500"},
+                {"Klub 20/44", "Letnja žurka na splavu", "Savski kej, Beograd", "22.06.2026 23:30", "Party", "0", "0"},
+
+
+                {"EXIT Festival", "Nezaboravan provod na tvrđavi", "Petrovaradinska tvrđava", "10.07.2026 19:00", "Festival", "1", "20000"},
+                {"Belgrade Beer Fest", "Festival piva i rok muzike", "Ušće, Beograd", "15.08.2026 18:00", "Festival", "1", "10000"},
+                {"Lovefest", "Muzički vikend u Vrnjačkoj Banji", "Vrnjačka Banja", "06.08.2026 20:00", "Festival", "0", "0"},
+
+
+                {"Godišnje Fore", "Veče stand-up komedije", "Pozorište mladih", "05.11.2026 20:00", "Stand-Up & Theater", "1", "200"},
+                {"Gospođa Ministarka", "Predstava po delu Branislava Nušića", "Srpsko narodno pozorište", "18.06.2026 19:30", "Stand-Up & Theater", "1", "500"},
+                {"Pub Kviz: Opšte Znanje", "Skupi ekipu i pokaži znanje", "Beer Garden", "12.06.2026 20:00", "Stand-Up & Theater", "0", "0"},
+
+
+                {"Koncert Partibrejkersa", "Čist rock and roll spektakl", "Dom Omladine", "05.06.2026 21:00", "Concert", "1", "1200"},
+                {"Akustično Veče", "Svirka uživo u laganom ritmu", "Gradska Pivnica", "25.05.2026 20:30", "Concert", "0", "0"},
+                {"Simfonijski Orkestar", "Izvođenje klasičnih remek-dela", "Sinagoga", "14.06.2026 19:00", "Concert", "1", "300"},
+
+
+                {"Beogradski Sajam Knjiga", "Međunarodni sajam knjiga", "Beogradski Sajam", "25.10.2026 10:00", "Exhibition", "0", "0"},
+                {"Izložba: Teslin Svet", "Interaktivna postavka o Nikoli Tesli", "Muzej Nikole Tesle", "15.06.2026 11:00", "Exhibition", "1", "150"},
+                {"Noć Muzeja", "Besplatan ulaz uz studentski indeks", "Razne lokacije", "16.05.2026 17:00", "Exhibition", "0", "0"}
+        };
+
+        for (String[] event : initialEvents) {
+            ContentValues cv = new ContentValues();
+            cv.put(COL_EVENT_NAME, event[0]);
+            cv.put(COL_EVENT_DESCRIPTION, event[1]);
+            cv.put(COL_EVENT_LOCATION, event[2]);
+            cv.put(COL_EVENT_DATETIME, event[3]);
+            cv.put(COL_EVENT_CATEGORY, event[4]);
+            cv.put(COL_EVENT_PROMOTED, Integer.parseInt(event[5]));
+            cv.put(COL_EVENT_CAPACITY, Integer.parseInt(event[6]));
+
+            cv.put(COL_EVENT_ATTENDEES, 0);
+            cv.put(COL_EVENT_AVG_RATING, 0.0);
+            cv.put(COL_EVENT_RATINGS_COUNT, 0);
+
+            db.insert(TABLE_EVENTS, null, cv);
+        }
+    }
+
+    private Event createEventFromCursor(Cursor cursor) {
+        int id = cursor.getInt(cursor.getColumnIndexOrThrow(COL_EVENT_ID));
+        String naziv = cursor.getString(cursor.getColumnIndexOrThrow(COL_EVENT_NAME));
+        String opis = cursor.getString(cursor.getColumnIndexOrThrow(COL_EVENT_DESCRIPTION));
+        String lokacija = cursor.getString(cursor.getColumnIndexOrThrow(COL_EVENT_LOCATION));
+        String datumVreme = cursor.getString(cursor.getColumnIndexOrThrow(COL_EVENT_DATETIME));
+        String kategorija = cursor.getString(cursor.getColumnIndexOrThrow(COL_EVENT_CATEGORY));
+        int promoted = cursor.getInt(cursor.getColumnIndexOrThrow(COL_EVENT_PROMOTED));
+        int kapacitet = cursor.getInt(cursor.getColumnIndexOrThrow(COL_EVENT_CAPACITY));
+        int brojPrisutnih = cursor.getInt(cursor.getColumnIndexOrThrow(COL_EVENT_ATTENDEES));
+        double prosecnaOcena = cursor.getDouble(cursor.getColumnIndexOrThrow(COL_EVENT_AVG_RATING));
+        int brojOcena = cursor.getInt(cursor.getColumnIndexOrThrow(COL_EVENT_RATINGS_COUNT));
+
+        boolean isPromoted = (promoted == 1);
+
+        int imageRes = R.drawable.festival;
+        if (kategorija.equalsIgnoreCase("Party")) {
+            imageRes = R.drawable.party;
+        } else if (kategorija.equalsIgnoreCase("Concert")) {
+            imageRes = R.drawable.concert;
+        } else if (kategorija.equalsIgnoreCase("Exhibition")) {
+            imageRes = R.drawable.exhibition;
+        } else if (kategorija.equalsIgnoreCase("Stand-Up & Theater") || kategorija.equalsIgnoreCase("Stand-Up And Theater")) {
+            imageRes = R.drawable.standup_theater;
+        } else if (kategorija.equalsIgnoreCase("Sport")) {
+            imageRes = R.drawable.sport;
+        }
+
+        return new Event(id, naziv, opis, lokacija, datumVreme, kategorija, imageRes,
+                isPromoted, kapacitet, brojPrisutnih, prosecnaOcena, brojOcena);
+    }
+
+
+
+    public List<Event> getSortedEvents()
+    {
+        List<Event> list = new ArrayList<>();
+        SQLiteDatabase db = this.getReadableDatabase();
+        String query = "SELECT * FROM " + TABLE_EVENTS + " ORDER BY " + COL_EVENT_PROMOTED + " DESC";
+        Cursor cursor = db.rawQuery(query, null);
+
+        if (cursor != null && cursor.moveToFirst())
+        {
+            do
+            {
+                list.add(createEventFromCursor(cursor));
+
+            }  while(cursor.moveToNext());
+            cursor.close();
+
+        }
+        return list;
+    }
+
+    public List<Event> getSortedEventsByCategory(String category) {
+        List<Event> list = new ArrayList<>();
+        SQLiteDatabase db = this.getReadableDatabase();
+        String query = "SELECT * FROM " + TABLE_EVENTS + " WHERE " + COL_EVENT_CATEGORY + " = ? ORDER BY " + COL_EVENT_PROMOTED + " DESC";
+        Cursor cursor = db.rawQuery(query, new String[]{category});
+
+        if (cursor != null && cursor.moveToFirst()) {
+            do {
+                list.add(createEventFromCursor(cursor));
+            } while (cursor.moveToNext());
+            cursor.close();
+        }
+        return list;
+    }
+
+
+    public List<Event> getInterestedEventsForUser(int userId) {
+        List<Event> list = new java.util.ArrayList<>();
+        SQLiteDatabase db = this.getReadableDatabase();
+
+        String query = "SELECT e.* FROM " + TABLE_EVENTS + " e " +
+                "INNER JOIN " + TABLE_ATTENDANCE + " a ON e." + COL_EVENT_ID + " = a." + COL_ATT_EVENT_ID +
+                " WHERE a." + COL_ATT_USER_ID + " = ? AND a." + COL_ATT_PRESENCE + " = 'ZAINTERESOVAN'";
+
+        Cursor cursor = db.rawQuery(query, new String[]{String.valueOf(userId)});
+        if (cursor != null && cursor.moveToFirst()) {
+            do {
+                list.add(createEventFromCursor(cursor));
+            } while (cursor.moveToNext());
+            cursor.close();
+        }
+        return list;
+    }
+
+    public List<Event> getAttendingEventsForUser(int userId) {
+        List<Event> list = new java.util.ArrayList<>();
+        SQLiteDatabase db = this.getReadableDatabase();
+
+        String query = "SELECT e.* FROM " + TABLE_EVENTS + " e " +
+                "INNER JOIN " + TABLE_ATTENDANCE + " a ON e." + COL_EVENT_ID + " = a." + COL_ATT_EVENT_ID +
+                " WHERE a." + COL_ATT_USER_ID + " = ? AND a." + COL_ATT_PRESENCE + " = 'PRISUSTVUJE'";
+
+        Cursor cursor = db.rawQuery(query, new String[]{String.valueOf(userId)});
+        if (cursor != null && cursor.moveToFirst()) {
+            do {
+                list.add(createEventFromCursor(cursor));
+            } while (cursor.moveToNext());
+            cursor.close();
+        }
+        return list;
+    }
+
 
 
 }

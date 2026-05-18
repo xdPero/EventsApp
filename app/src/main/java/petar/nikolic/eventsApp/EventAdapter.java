@@ -1,7 +1,6 @@
 package petar.nikolic.eventsApp;
 
 import android.content.Context;
-import android.content.Intent;
 import android.graphics.Color;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -14,25 +13,25 @@ import android.widget.TextView;
 import java.util.ArrayList;
 import java.util.List;
 
-
 public class EventAdapter extends BaseAdapter {
 
     private Context context;
     private List<Event> events;
     private LayoutInflater inflater;
+    private int userId;
 
-    public EventAdapter(Context context) {
+
+    public EventAdapter(Context context, int userId) {
         this.context = context;
+        this.userId = userId;
         this.events = new ArrayList<>();
         this.inflater = LayoutInflater.from(context);
     }
-
 
     public void setEvents(List<Event> events) {
         this.events = events;
         notifyDataSetChanged();
     }
-
 
     public void clearEvents() {
         this.events.clear();
@@ -51,16 +50,14 @@ public class EventAdapter extends BaseAdapter {
 
     @Override
     public long getItemId(int position) {
-        return position;
+        return events.get(position).getId();
     }
 
     @Override
     public View getView(int position, View convertView, ViewGroup parent) {
         ViewHolder holder;
 
-
         if (convertView == null) {
-
             convertView = inflater.inflate(R.layout.event_item, parent, false);
 
             holder = new ViewHolder();
@@ -80,26 +77,19 @@ public class EventAdapter extends BaseAdapter {
 
         Event event = events.get(position);
 
-
-
-
         holder.ivImage.setImageResource(event.getImageResId());
         holder.tvName.setText(event.getName());
         holder.tvCategory.setText(event.getCategory());
         holder.tvLoc.setText(event.getLocation());
         holder.tvTime.setText(event.getDateTime());
 
-
-
         if (event.getIsPromoted()) {
             holder.tvFeatured.setVisibility(View.VISIBLE);
             holder.tvCapacity.setVisibility(View.VISIBLE);
 
-
             int freeSpots = event.getCapacity() - event.getAttendingCount();
             String text = "Slobodnih mesta: " + freeSpots + "/" + event.getCapacity();
             holder.tvCapacity.setText(text);
-
 
             holder.mainContainer.setBackgroundColor(Color.LTGRAY);
         } else {
@@ -108,9 +98,16 @@ public class EventAdapter extends BaseAdapter {
             holder.mainContainer.setBackgroundColor(Color.TRANSPARENT);
         }
 
+
+        convertView.setOnClickListener(v -> {
+            android.content.Intent intent = new android.content.Intent(context, EventDetailsActivity.class);
+            intent.putExtra("eventId", event.getId());
+            intent.putExtra("userId", userId);
+            context.startActivity(intent);
+        });
+
         return convertView;
     }
-
 
     static class ViewHolder {
         LinearLayout mainContainer;

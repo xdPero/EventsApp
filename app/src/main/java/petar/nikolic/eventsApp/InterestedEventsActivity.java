@@ -17,16 +17,20 @@ public class InterestedEventsActivity extends AppCompatActivity {
     private ListView listView;
     private EventAdapter adapter;
     private TextView tvEmptyMessage;
+    private int userId;
+    private DatabaseHelper dbHelper;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_interested_events);
+        dbHelper = new DatabaseHelper(this);
+        userId = getIntent().getIntExtra("userId", -1);
 
         listView = findViewById(R.id.InterestedEventsList);
         tvEmptyMessage = findViewById(R.id.tvEmptyMessage);
 
-        adapter = new EventAdapter(this);
+        adapter = new EventAdapter(this, userId);
         listView.setAdapter(adapter);
 
         listView.setOnItemClickListener(new AdapterView.OnItemClickListener() {
@@ -34,7 +38,9 @@ public class InterestedEventsActivity extends AppCompatActivity {
             public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
                 Event selectedEvent = (Event) adapter.getItem(position);
                 Intent intent = new Intent(InterestedEventsActivity.this, EventDetailsActivity.class);
+                intent.putExtra("eventId", selectedEvent.getId());
                 intent.putExtra("event_name", selectedEvent.getName());
+                intent.putExtra("userId", userId);
                 startActivity(intent);
             }
         });
@@ -43,7 +49,7 @@ public class InterestedEventsActivity extends AppCompatActivity {
 
 
     private void updateUI() {
-        List<Event> data = AppData.interestedEvents;
+        List<Event> data = dbHelper.getInterestedEventsForUser(userId);
 
         if (data.isEmpty()) {
             tvEmptyMessage.setVisibility(View.VISIBLE); //
@@ -53,5 +59,11 @@ public class InterestedEventsActivity extends AppCompatActivity {
             listView.setVisibility(View.VISIBLE);
             adapter.setEvents(data);
         }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        updateUI();
     }
 }

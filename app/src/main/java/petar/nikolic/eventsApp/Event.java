@@ -6,6 +6,7 @@ import java.time.format.DateTimeFormatter;
 
 public class Event {
 
+    private int id;
     private String name;
     private String description;
     private String location;
@@ -48,6 +49,24 @@ public class Event {
         this.ratingCount = 0;
     }
 
+
+    public Event(int id, String name, String description, String location, String dateTime,
+                 String category, int imageResId, boolean isPromoted, int capacity,
+                 int attendingCount, double averageRating, int ratingCount) {
+        this.id = id;
+        this.name = name;
+        this.description = description;
+        this.location = location;
+        this.dateTime = dateTime;
+        this.category = category;
+        this.imageResId = imageResId;
+        this.isPromoted = isPromoted;
+        this.capacity = capacity;
+        this.attendingCount = attendingCount;
+        this.averageRating = averageRating;
+        this.ratingCount = ratingCount;
+    }
+
     public boolean isPast(String dateTime)
     {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm");
@@ -74,6 +93,8 @@ public class Event {
     public int getAttendingCount(){return attendingCount;}
     public double getAvgRating(){return averageRating;}
     public int getRatingCount(){return ratingCount;}
+    public int getId() {return id;}
+
 
 
 
@@ -88,6 +109,7 @@ public class Event {
     public void setAttendingCount(int attendingCount){this.attendingCount=attendingCount;}
     public void setAvgRating(double averageRating){this.averageRating=averageRating;}
     public void setRatingCount(int ratingCount){this.ratingCount=ratingCount;}
+    public void setId(int id) { this.id = id; }
 
 
 }

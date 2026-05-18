@@ -8,7 +8,6 @@ import android.view.ViewGroup;
 import android.widget.BaseAdapter;
 import android.widget.Button;
 import android.widget.TextView;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -17,9 +16,12 @@ public class AttendingEventAdapter extends BaseAdapter {
     private Context context;
     private List<Event> events;
     private LayoutInflater inflater;
+    private int userId;
 
-    public AttendingEventAdapter(Context context) {
+
+    public AttendingEventAdapter(Context context, int userId) {
         this.context = context;
+        this.userId = userId;
         this.events = new ArrayList<>();
         this.inflater = LayoutInflater.from(context);
     }
@@ -41,7 +43,7 @@ public class AttendingEventAdapter extends BaseAdapter {
 
     @Override
     public long getItemId(int position) {
-        return position;
+        return events.get(position).getId();
     }
 
     @Override
@@ -68,15 +70,16 @@ public class AttendingEventAdapter extends BaseAdapter {
         holder.tvTime.setText(event.getDateTime());
         holder.tvLoc.setText(event.getLocation());
 
-
         if (event.isPast(event.getDateTime())) {
             holder.btnOceni.setVisibility(View.VISIBLE);
-
 
             holder.btnOceni.setOnClickListener(v -> {
                 Intent intent = new Intent(context, RatingActivity.class);
 
+                intent.putExtra("eventId", event.getId());
+                intent.putExtra("userId", userId);
                 intent.putExtra("event_name", event.getName());
+
                 context.startActivity(intent);
             });
 

@@ -18,6 +18,8 @@ public class AttendingEventsActivity extends AppCompatActivity {
     private TextView tvHeaderUpcoming, tvHeaderPast, tvEmpty;
     private AttendingEventAdapter upcomingAdapter, pastAdapter;
 
+    private DatabaseHelper dbHelper;
+    private int userId;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -30,8 +32,8 @@ public class AttendingEventsActivity extends AppCompatActivity {
 
         tvEmpty = findViewById(R.id.nemaElemenata);
 
-        upcomingAdapter = new AttendingEventAdapter(this);
-        pastAdapter = new AttendingEventAdapter(this);
+        upcomingAdapter = new AttendingEventAdapter(this, userId);
+        pastAdapter = new AttendingEventAdapter(this, userId);
 
         lvUpcoming.setAdapter(upcomingAdapter);
         lvPast.setAdapter(pastAdapter);
@@ -42,6 +44,8 @@ public class AttendingEventsActivity extends AppCompatActivity {
             public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
                 Event selectedEvent = (Event) upcomingAdapter.getItem(position);
                 Intent intent = new Intent(AttendingEventsActivity.this, EventDetailsActivity.class);
+                intent.putExtra("eventId", selectedEvent.getId());
+                intent.putExtra("userId", userId);
                 intent.putExtra("event_name", selectedEvent.getName());
                 startActivity(intent);
             }
@@ -52,6 +56,8 @@ public class AttendingEventsActivity extends AppCompatActivity {
             public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
                 Event selectedEvent = (Event) pastAdapter.getItem(position);
                 Intent intent = new Intent(AttendingEventsActivity.this, EventDetailsActivity.class);
+                intent.putExtra("eventId", selectedEvent.getId());
+                intent.putExtra("userId", userId);
                 intent.putExtra("event_name", selectedEvent.getName());
                 startActivity(intent);
             }
@@ -66,18 +72,20 @@ public class AttendingEventsActivity extends AppCompatActivity {
         List<Event> upcomingList = new ArrayList<>();
         List<Event> pastList = new ArrayList<>();
 
-        for (Event e : AppData.attendingEvents) {
+        List<Event> dbAttendingEvents = dbHelper.getAttendingEventsForUser(userId);
+
+        for (Event e : dbAttendingEvents) {
             if (e.isPast(e.getDateTime())) {
-                pastList.add(e); //
+                pastList.add(e);
             } else {
-                upcomingList.add(e); //
+                upcomingList.add(e);
             }
         }
 
 
         if (AppData.attendingEvents.isEmpty()) {
             tvEmpty.setVisibility(View.VISIBLE);
-            tvEmpty.setText("Nemate prijavljenih događaja");
+            tvEmpty.setText(getString(R.string.bezPrijavljenih));
             hideAll();
             return;
         } else {
