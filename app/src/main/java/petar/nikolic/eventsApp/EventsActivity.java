@@ -30,11 +30,13 @@ public class EventsActivity extends AppCompatActivity
     public void interestedEventsClick(View v)
     {
         Intent intent = new Intent(EventsActivity.this, InterestedEventsActivity.class);
+        intent.putExtra("userId", userId);
         startActivity(intent);
     }
     public void attendingEventsClick(   View v)
     {
         Intent intent = new Intent(EventsActivity.this, AttendingEventsActivity.class);
+        intent.putExtra("userId", userId);
         startActivity(intent);
     }
     public void myProfileClick(View v)

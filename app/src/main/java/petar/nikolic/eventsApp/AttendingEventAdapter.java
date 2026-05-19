@@ -78,8 +78,6 @@ public class AttendingEventAdapter extends BaseAdapter {
 
                 intent.putExtra("eventId", event.getId());
                 intent.putExtra("userId", userId);
-                intent.putExtra("event_name", event.getName());
-
                 context.startActivity(intent);
             });
 

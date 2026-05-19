@@ -39,7 +39,6 @@ public class InterestedEventsActivity extends AppCompatActivity {
                 Event selectedEvent = (Event) adapter.getItem(position);
                 Intent intent = new Intent(InterestedEventsActivity.this, EventDetailsActivity.class);
                 intent.putExtra("eventId", selectedEvent.getId());
-                intent.putExtra("event_name", selectedEvent.getName());
                 intent.putExtra("userId", userId);
                 startActivity(intent);
             }

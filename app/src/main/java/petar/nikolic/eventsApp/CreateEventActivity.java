@@ -15,7 +15,7 @@ import java.text.SimpleDateFormat;
 import java.util.Locale;
 
 public class CreateEventActivity extends AppCompatActivity {
-
+    private DatabaseHelper dbHelper;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);

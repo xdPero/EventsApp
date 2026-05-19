@@ -55,12 +55,12 @@
             sutDugme = view.findViewById(R.id.sutDugme);
             exhibitionDugme = view.findViewById(R.id.ExhibitionDugme);
             sportDugme = view.findViewById(R.id.sportDugme);
-            kreirajEvent=view.findViewById(R.id.dodajEventDugme);
+            kreirajEvent = view.findViewById(R.id.dodajEventDugme);
 
 
-            kreirajEvent.setOnClickListener(new View.OnClickListener(){
+            kreirajEvent.setOnClickListener(new View.OnClickListener() {
                 @Override
-                public void onClick(View v){
+                public void onClick(View v) {
                     Intent intent = new Intent(getActivity(), CreateEventActivity.class);
                     intent.putExtra("userId", userId);
                     startActivity(intent);
@@ -73,11 +73,11 @@
                 public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
                     Event selectedEvent = (Event) adapter.getItem(position);
                     Intent intent = new Intent(getActivity(), EventDetailsActivity.class);
-                    intent.putExtra("event_name", selectedEvent.getName());
+                    intent.putExtra("eventId", selectedEvent.getId());
+                    intent.putExtra("userId", userId);
                     startActivity(intent);
                 }
             });
-
 
 
             View.OnClickListener listener = this::selectButton;
@@ -121,18 +121,30 @@
 
             if (clickedButton == sveDugme) {
                 adapter.setEvents(dbHelper.getSortedEvents());
-            }
-
-            else if (clickedButton == sutDugme) {
+            } else if (clickedButton == sutDugme) {
 
                 adapter.setEvents(dbHelper.getSortedEventsByCategory("Stand-Up and Theater"));
-            }
-            else if (clickedButton == sportDugme) {
+            } else if (clickedButton == sportDugme) {
 
                 adapter.setEvents(dbHelper.getSortedEventsByCategory("Sport"));
-            }
-            else {
+            } else {
                 adapter.setEvents(dbHelper.getSortedEventsByCategory(category));
+            }
+        }
+
+        @Override
+        public void onResume() {
+            super.onResume();
+            osveziPodatkeIzBaze();
+        }
+        private void osveziPodatkeIzBaze() {
+            if (dbHelper == null || adapter == null) return;
+            if (sveDugme != null && sveDugme.getBackground() != null) {
+
+                if (sveDugme.getText().toString().contains("Sve")) {
+
+                    adapter.setEvents(dbHelper.getSortedEvents());
+                }
             }
         }
 

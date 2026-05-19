@@ -186,6 +186,20 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         }
         return id;
     }
+    public Event getEventById(int eventId) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        String query = "SELECT * FROM " + TABLE_EVENTS + " WHERE " + COL_EVENT_ID + " = ?";
+        Cursor cursor = db.rawQuery(query, new String[]{String.valueOf(eventId)});
+
+        Event event = null;
+        if (cursor != null && cursor.moveToFirst()) {
+            event = createEventFromCursor(cursor);
+            cursor.close();
+        }
+        return event;
+    }
+
+
 
     public String getEmailByUsername(String username) {
         SQLiteDatabase db = this.getReadableDatabase();
@@ -357,6 +371,87 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             cursor.close();
         }
         return list;
+    }
+
+
+
+    public String getUserAttendanceStatus(int userId, int eventId) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        String query = "SELECT " + COL_ATT_PRESENCE + " FROM " + TABLE_ATTENDANCE +
+                " WHERE " + COL_ATT_USER_ID + " = ? AND " + COL_ATT_EVENT_ID + " = ?";
+        Cursor cursor = db.rawQuery(query, new String[]{String.valueOf(userId), String.valueOf(eventId)});
+
+        String status = null;
+        if (cursor != null && cursor.moveToFirst()) {
+            status = cursor.getString(0);
+            cursor.close();
+        }
+        return status;
+    }
+
+    public boolean setInterestedStatus(int userId, int eventId) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        String trenutniStatus = getUserAttendanceStatus(userId, eventId);
+
+
+        if (trenutniStatus == null) {
+            ContentValues cv = new ContentValues();
+            cv.put(COL_ATT_USER_ID, userId);
+            cv.put(COL_ATT_EVENT_ID, eventId);
+            cv.put(COL_ATT_PRESENCE, "ZAINTERESOVAN");
+            long rezultat = db.insert(TABLE_ATTENDANCE, null, cv);
+            return rezultat != -1;
+        }
+        return false;
+    }
+
+    public String setAttendingStatus(int userId, int eventId, boolean isPromoted, int kapacitet, int brojPrisutnih) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        String trenutniStatus = getUserAttendanceStatus(userId, eventId);
+
+
+        if ("PRISUSTVUJE".equals(trenutniStatus)) {
+            return "ALREADY_ATTENDING";
+        }
+        if (isPromoted && (kapacitet - brojPrisutnih) <= 0) {
+            return "NO_SPOTS";
+        }
+
+
+        db.beginTransaction();
+        try {
+            boolean uspeh;
+            ContentValues cv = new ContentValues();
+            cv.put(COL_ATT_PRESENCE, "PRISUSTVUJE");
+
+            if ("ZAINTERESOVAN".equals(trenutniStatus)) {
+
+                int rows = db.update(TABLE_ATTENDANCE, cv,
+                        COL_ATT_USER_ID + " = ? AND " + COL_ATT_EVENT_ID + " = ?",
+                        new String[]{String.valueOf(userId), String.valueOf(eventId)});
+                uspeh = rows > 0;
+            } else {
+
+                cv.put(COL_ATT_USER_ID, userId);
+                cv.put(COL_ATT_EVENT_ID, eventId);
+                long rezultat = db.insert(TABLE_ATTENDANCE, null, cv);
+                uspeh = rezultat != -1;
+            }
+            if (uspeh) {
+                String upitZaUvecanje = "UPDATE " + TABLE_EVENTS +
+                        " SET " + COL_EVENT_ATTENDEES + " = " + COL_EVENT_ATTENDEES + " + 1" +
+                        " WHERE " + COL_EVENT_ID + " = ?";
+                db.execSQL(upitZaUvecanje, new Object[]{eventId});
+
+                db.setTransactionSuccessful();
+                return "SUCCESS";
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        } finally {
+            db.endTransaction();
+        }
+        return "ERROR";
     }
 
 

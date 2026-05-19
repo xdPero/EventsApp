@@ -45,6 +45,7 @@
     <string name="potvrdiOcenu">Potvrdi ocenu</string>
     <string name="oceniDogadjaj">Oceni događaj</string>
     <string name="bezPrijavljenih">Nema prijavljenih dogadjaja</string>
+    <string name="nemaOcena">"Još uvek nema ocena"</string>
 
 
     <string-array name="kategorijeSpinner">

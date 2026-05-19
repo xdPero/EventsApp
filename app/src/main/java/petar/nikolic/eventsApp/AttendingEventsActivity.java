@@ -25,12 +25,17 @@ public class AttendingEventsActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_attending_events);
 
+        dbHelper = new DatabaseHelper(this);
+        userId = getIntent().getIntExtra("userId", -1);
+
+
+
         lvUpcoming = findViewById(R.id.listaPredstojecihDogadjaja);
         lvPast = findViewById(R.id.listaProslihDogadjaja);
         tvHeaderUpcoming = findViewById(R.id.predstojeciDogadjaji);
         tvHeaderPast = findViewById(R.id.prosliDogadjaji);
-
         tvEmpty = findViewById(R.id.nemaElemenata);
+
 
         upcomingAdapter = new AttendingEventAdapter(this, userId);
         pastAdapter = new AttendingEventAdapter(this, userId);
@@ -46,7 +51,6 @@ public class AttendingEventsActivity extends AppCompatActivity {
                 Intent intent = new Intent(AttendingEventsActivity.this, EventDetailsActivity.class);
                 intent.putExtra("eventId", selectedEvent.getId());
                 intent.putExtra("userId", userId);
-                intent.putExtra("event_name", selectedEvent.getName());
                 startActivity(intent);
             }
         });
@@ -58,12 +62,9 @@ public class AttendingEventsActivity extends AppCompatActivity {
                 Intent intent = new Intent(AttendingEventsActivity.this, EventDetailsActivity.class);
                 intent.putExtra("eventId", selectedEvent.getId());
                 intent.putExtra("userId", userId);
-                intent.putExtra("event_name", selectedEvent.getName());
                 startActivity(intent);
             }
         });
-
-
 
         setupData();
     }
@@ -83,7 +84,7 @@ public class AttendingEventsActivity extends AppCompatActivity {
         }
 
 
-        if (AppData.attendingEvents.isEmpty()) {
+        if (dbAttendingEvents.isEmpty()) {
             tvEmpty.setVisibility(View.VISIBLE);
             tvEmpty.setText(getString(R.string.bezPrijavljenih));
             hideAll();
@@ -116,5 +117,11 @@ public class AttendingEventsActivity extends AppCompatActivity {
         lvUpcoming.setVisibility(View.GONE);
         tvHeaderPast.setVisibility(View.GONE);
         lvPast.setVisibility(View.GONE);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        setupData();
     }
 }
