@@ -61,6 +61,8 @@
     <string name="popuniteSva">Popunite sva obavezna polja.</string>
     <string name="neispravnoLogin">Neispravno korisničko ime ili lozinka.</string>
     <string name="neuspesnaRegistracija">Neuspešna registracija</string>
+    <string name="slobodnihMesta">Slobodnih mesta: %1$d/%2$d</string>
+    <string name="prosecnaOcena">Prosečna ocena: %1$s (%2$d ocena)</string>
 
 
     <string-array name="kategorijeSpinner">
@@ -68,6 +70,7 @@
         <item>Festival</item>
         <item>Stand-Up &amp; Theater</item>
         <item>Concert</item>
+        <item>Sport</item>
         <item>Exhibition</item>
     </string-array>
 

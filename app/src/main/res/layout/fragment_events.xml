@@ -43,6 +43,14 @@
             android:text="@string/Exhibition"/>
 
         <Button
+            android:id="@+id/concertDugme"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/Concert"/>
+
+
+
+        <Button
             android:id="@+id/sportDugme"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

@@ -27,6 +27,7 @@
         private Button festivalDugme;
         private Button sutDugme;
         private Button exhibitionDugme;
+        private Button concertDugme;
         private Button sportDugme;
         private Button kreirajEvent;
 
@@ -55,6 +56,7 @@
             sutDugme = view.findViewById(R.id.sutDugme);
             exhibitionDugme = view.findViewById(R.id.ExhibitionDugme);
             sportDugme = view.findViewById(R.id.sportDugme);
+            concertDugme = view.findViewById(R.id.concertDugme);
             kreirajEvent = view.findViewById(R.id.dodajEventDugme);
 
 
@@ -86,6 +88,7 @@
             partyDugme.setOnClickListener(listener);
             festivalDugme.setOnClickListener(listener);
             sutDugme.setOnClickListener(listener);
+            concertDugme.setOnClickListener(listener);
             exhibitionDugme.setOnClickListener(listener);
             sportDugme.setOnClickListener(listener);
 
@@ -106,6 +109,7 @@
                     festivalDugme,
                     sutDugme,
                     exhibitionDugme,
+                    concertDugme,
                     sportDugme
             };
 
@@ -121,10 +125,8 @@
             if (clickedButton == sveDugme) {
                 adapter.setEvents(dbHelper.getSortedEvents());
             } else if (clickedButton == sutDugme) {
-
                 adapter.setEvents(dbHelper.getSortedEventsByCategory(getString(R.string.StandUp)));
             } else if (clickedButton == sportDugme) {
-
                 adapter.setEvents(dbHelper.getSortedEventsByCategory(getString(R.string.Sport)));
             } else {
                 adapter.setEvents(dbHelper.getSortedEventsByCategory(category));

@@ -8,6 +8,8 @@ import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.util.Locale;
+
 public class EventDetailsActivity extends AppCompatActivity {
 
     private Event currentEvent;
@@ -65,7 +67,9 @@ public class EventDetailsActivity extends AppCompatActivity {
             tvRating.setText(getString(R.string.nemaOcena)); // ovo treba da se ispravi
         } else {
 
-            String text = "Prosečna ocena: " + currentEvent.getAvgRating() + " (" + currentEvent.getRatingCount() + " ocena)";
+            //String text = "Prosečna ocena: " + currentEvent.getAvgRating() + " (" + currentEvent.getRatingCount() + " ocena)";
+            String formatiran = String.format(Locale.US, "%.2f", currentEvent.getAvgRating());
+            String text = getString(R.string.prosecnaOcena, formatiran, currentEvent.getRatingCount());
             tvRating.setText(text);
         }
         updateCapacityUI();

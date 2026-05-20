@@ -10,4 +10,6 @@
     <color name="gray">#777777</color>
     <color name="ocher">#CC7722</color>
     <color name="gold">#EFBF04</color>
+    <color name="skyBlue">#87CEEB</color>
+    <color name="lightBlue">#DDFDFD</color>
 </resources>

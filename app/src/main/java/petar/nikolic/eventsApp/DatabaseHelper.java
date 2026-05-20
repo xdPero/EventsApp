@@ -343,7 +343,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
         String query = "SELECT e.* FROM " + TABLE_EVENTS + " e " +
                 "INNER JOIN " + TABLE_ATTENDANCE + " a ON e." + COL_EVENT_ID + " = a." + COL_ATT_EVENT_ID +
-                " WHERE a." + COL_ATT_USER_ID + " = ? AND a." + COL_ATT_PRESENCE + " = 'ZAINTERESOVAN'";
+                " WHERE a." + COL_ATT_USER_ID + " = ? AND a." + COL_ATT_PRESENCE + " = 'ZAINTERESOVAN'" +
+                " ORDER BY e." + COL_EVENT_PROMOTED + " DESC";
 
         Cursor cursor = db.rawQuery(query, new String[]{String.valueOf(userId)});
         if (cursor != null && cursor.moveToFirst()) {
