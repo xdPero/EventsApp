@@ -455,5 +455,26 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     }
 
 
+    public boolean insertEvent(String naziv, String opis, String lokacija, String datumVreme,
+                               String kategorija, int promoted, int kapacitet) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        ContentValues cv = new ContentValues();
+
+        cv.put(COL_EVENT_NAME, naziv);
+        cv.put(COL_EVENT_DESCRIPTION, opis);
+        cv.put(COL_EVENT_LOCATION, lokacija);
+        cv.put(COL_EVENT_DATETIME, datumVreme);
+        cv.put(COL_EVENT_CATEGORY, kategorija);
+        cv.put(COL_EVENT_PROMOTED, promoted);
+        cv.put(COL_EVENT_CAPACITY, kapacitet);
+        cv.put(COL_EVENT_ATTENDEES, 0);
+        cv.put(COL_EVENT_AVG_RATING, 0.0);
+        cv.put(COL_EVENT_RATINGS_COUNT, 0);
+
+        long result = db.insert(TABLE_EVENTS, null, cv);
+        return result != -1;
+    }
+
+
 
 }

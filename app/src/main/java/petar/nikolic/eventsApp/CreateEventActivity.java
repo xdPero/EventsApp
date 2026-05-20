@@ -16,10 +16,15 @@ import java.util.Locale;
 
 public class CreateEventActivity extends AppCompatActivity {
     private DatabaseHelper dbHelper;
+    int kapacitet;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_create_event);
+
+        dbHelper = new DatabaseHelper(this);
+
+
 
         Spinner spinner = findViewById(R.id.spinnerKategorija);
         ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(this,
@@ -66,7 +71,7 @@ public class CreateEventActivity extends AppCompatActivity {
                 return;
             }
 
-            Event noviEvent;
+            int promoted = cbPromoted.isChecked() ? 1 : 0;
 
 
             if (cbPromoted.isChecked()) {
@@ -78,17 +83,18 @@ public class CreateEventActivity extends AppCompatActivity {
                     return;
                 }
 
-                int kap = Integer.parseInt(kapString);
-
-                noviEvent = EventFactory.createPromotedEvent(naziv, opis, lokacija, datum, kategorija, ikonicaZaDogadjaj(kategorija), kap);
-            } else {
-
-                noviEvent = EventFactory.createRegularEvent(naziv, opis, lokacija, datum, kategorija, ikonicaZaDogadjaj(kategorija));
+                kapacitet = Integer.parseInt(kapString);
             }
 
-
-            AppData.allEvents.add(noviEvent);
-            Toast.makeText(this, "Događaj uspešno kreiran.", Toast.LENGTH_SHORT).show();
+            boolean isInserted = dbHelper.insertEvent(naziv, opis, lokacija, datum, kategorija, promoted, kapacitet);
+            if(isInserted)
+            {
+                Toast.makeText(this, "Događaj uspešno kreiran", Toast.LENGTH_SHORT).show();
+            }
+            else
+            {
+                Toast.makeText(this, "Greška pri upisu u bazu", Toast.LENGTH_SHORT).show();
+            }
 
             finish();
         });

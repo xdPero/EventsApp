@@ -98,7 +98,6 @@
         private void selectButton(View selectedView) {
             Button clickedButton = (Button) selectedView;
 
-            // Uzimamo tekst sa dugmeta i čistimo eventualne skrivene razmake na početku/kraju
             String category = clickedButton.getText().toString().trim();
 
             Button[] buttons = {
