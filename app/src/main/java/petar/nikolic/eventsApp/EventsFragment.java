@@ -122,10 +122,10 @@
                 adapter.setEvents(dbHelper.getSortedEvents());
             } else if (clickedButton == sutDugme) {
 
-                adapter.setEvents(dbHelper.getSortedEventsByCategory("Stand-Up and Theater"));
+                adapter.setEvents(dbHelper.getSortedEventsByCategory(getString(R.string.StandUp)));
             } else if (clickedButton == sportDugme) {
 
-                adapter.setEvents(dbHelper.getSortedEventsByCategory("Sport"));
+                adapter.setEvents(dbHelper.getSortedEventsByCategory(getString(R.string.Sport)));
             } else {
                 adapter.setEvents(dbHelper.getSortedEventsByCategory(category));
             }
@@ -140,7 +140,7 @@
             if (dbHelper == null || adapter == null) return;
             if (sveDugme != null && sveDugme.getBackground() != null) {
 
-                if (sveDugme.getText().toString().contains("Sve")) {
+                if (sveDugme.getText().toString().contains(getString(R.string.Sve))) {
 
                     adapter.setEvents(dbHelper.getSortedEvents());
                 }

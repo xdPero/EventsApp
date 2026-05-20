@@ -26,8 +26,6 @@ public class EventDetailsActivity extends AppCompatActivity {
 
         userId = getIntent().getIntExtra("userId", -1);
         eventId = getIntent().getIntExtra("eventId", -1);
-
-        String eventName = getIntent().getStringExtra("event_name");
         currentEvent = dbHelper.getEventById(eventId);
 
         if (currentEvent != null) {
@@ -35,7 +33,7 @@ public class EventDetailsActivity extends AppCompatActivity {
         }
         else
         {
-            Toast.makeText(this, "Greska pri ucitavanju dogadjaja", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.greskaUcitavanje, Toast.LENGTH_SHORT).show();
             finish();
         }
     }
@@ -76,7 +74,7 @@ public class EventDetailsActivity extends AppCompatActivity {
         if (currentEvent.getIsPromoted()) {
             tvFreeSlots.setVisibility(View.VISIBLE);
             free = currentEvent.getCapacity() - currentEvent.getAttendingCount();
-            String slobodnoMesta = "Slobodnih mesta: " + free + "/" + currentEvent.getCapacity();
+            String slobodnoMesta = getString(R.string.slobodnihMjesta) + free + "/" + currentEvent.getCapacity();
             tvFreeSlots.setText(slobodnoMesta);
         } else {
             tvFreeSlots.setVisibility(View.GONE);
@@ -84,17 +82,17 @@ public class EventDetailsActivity extends AppCompatActivity {
         btnInt.setOnClickListener(v -> {
             boolean uspeh = dbHelper.setInterestedStatus(userId, eventId);
             if(uspeh) {
-                Toast.makeText(this, "Dodat u zainteresovane", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, getString(R.string.dodatZainteresovane), Toast.LENGTH_SHORT).show();
                 finish();
             }
             else
             {
                 String status = dbHelper.getUserAttendanceStatus(userId, eventId);
                 if ("PRISUSTVUJE".equals(status)) {
-                    Toast.makeText(this, "Već ste prijavljeni da prisustvujete ovom događaju.", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, getString(R.string.interestedString), Toast.LENGTH_SHORT).show();
                     finish();
                 } else {
-                    Toast.makeText(this, "Ovaj događaj se već nalazi u vašoj listi zainteresovanih.", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, getString(R.string.attendanceString), Toast.LENGTH_SHORT).show();
                     finish();
                 }
             }
@@ -112,21 +110,21 @@ public class EventDetailsActivity extends AppCompatActivity {
 
             switch (rezultat) {
                 case "SUCCESS":
-                    Toast.makeText(this, "Prijavili ste se na događaj.", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, getString(R.string.uspesnaPrijava), Toast.LENGTH_SHORT).show();
                     currentEvent.setAttendingCount(currentEvent.getAttendingCount() + 1);
                     updateCapacityUI();
                     break;
 
                 case "ALREADY_ATTENDING":
-                    Toast.makeText(this, "Već ste prijavljeni na ovaj događaj.", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, getString(R.string.vecPrijavljen), Toast.LENGTH_SHORT).show();
                     break;
 
                 case "NO_SPOTS":
-                    Toast.makeText(this, "Nema više slobodnih mjesta za dati dogadjaj", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, getString(R.string.nemaSlobodnih), Toast.LENGTH_SHORT).show();
                     break;
 
                 default:
-                    Toast.makeText(this, "Greška prilikom prijave.", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, getString(R.string.greskaPrijava), Toast.LENGTH_SHORT).show();
                     break;
             }
             finish();
@@ -137,7 +135,7 @@ public class EventDetailsActivity extends AppCompatActivity {
         if (currentEvent.getIsPromoted()) {
             tvFreeSlots.setVisibility(View.VISIBLE);
             free = currentEvent.getCapacity() - currentEvent.getAttendingCount();
-            String slobodnoMesta = "Slobodnih mesta: " + free + "/" + currentEvent.getCapacity();
+            String slobodnoMesta = getString(R.string.slobodnihMjesta) + free + "/" + currentEvent.getCapacity();
             tvFreeSlots.setText(slobodnoMesta);
         } else {
             tvFreeSlots.setVisibility(View.GONE);

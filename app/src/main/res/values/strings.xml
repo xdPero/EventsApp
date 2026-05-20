@@ -15,8 +15,6 @@
     <string name="InterestedEvents">Interested Events</string>
     <string name="AttendingEvents">Attending Events</string>
     <string name="MyProfile">My Profile</string>
-    <string name="sampleUsername">admin</string>
-    <string name="sampleEmail">admin@gmail.com</string>
     <string name="endSession">End Session</string>
     <string name="changePassword">Change Password</string>
     <string name="currentPassword">Current Password</string>
@@ -44,8 +42,25 @@
     <string name="Oceni">Oceni</string>
     <string name="potvrdiOcenu">Potvrdi ocenu</string>
     <string name="oceniDogadjaj">Oceni događaj</string>
-    <string name="bezPrijavljenih">Nema prijavljenih dogadjaja</string>
+    <string name="bezPrijavljenih">Nema prijavljenih događaja</string>
     <string name="nemaOcena">"Još uvek nema ocena"</string>
+    <string name="greskaOcena">Greška prilikom čuvanja ocene.</string>
+    <string name="vecOcenjeno">Već ste ocenili ovaj događaj!</string>
+    <string name="uspesnaOcena">Ocena je uspešno sačuvana.</string>
+    <string name="odabirOcena">Odaberite ocenu pre potvrde.</string>
+    <string name="uspesnaPrijava">Prijavili ste se na događaj.</string>
+    <string name="vecPrijavljen">Već ste prijavljeni na ovaj događaj.</string>
+    <string name="nemaSlobodnih">Nema više slobodnih mjesta za dati dogadjaj</string>
+    <string name="greskaPrijava">Greška prilikom prijave.</string>
+    <string name="slobodnihMjesta">Slobodnih mesta:</string>
+    <string name="attendanceString">Ovaj događaj se već nalazi u vašoj listi zainteresovanih.</string>
+    <string name="interestedString">Već ste prijavljeni da prisustvujete ovom događaju.</string>
+    <string name="dodatZainteresovane">Dodat u zainteresovane</string>
+    <string name="greskaUcitavanje">Greška pri učitavanju događaja</string>
+    <string name="vecPrijavljeniActivity">Već ste prijavljeni</string>
+    <string name="popuniteSva">Popunite sva obavezna polja.</string>
+    <string name="neispravnoLogin">Neispravno korisničko ime ili lozinka.</string>
+    <string name="neuspesnaRegistracija">Neuspešna registracija</string>
 
 
     <string-array name="kategorijeSpinner">

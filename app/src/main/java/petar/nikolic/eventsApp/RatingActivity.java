@@ -17,6 +17,10 @@ public class RatingActivity extends AppCompatActivity {
     private Button btnPotvrdi;
     private List<ImageButton> starButtons;
     private int selectedRating = 0;
+
+    private DatabaseHelper dbHelper;
+    private int userId;
+    private int eventId;
     private Event currentEvent;
 
     @Override
@@ -24,13 +28,19 @@ public class RatingActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_rating);
 
-        String eventName = getIntent().getStringExtra("event_name");
-        currentEvent = AppData.findByName(eventName);
+        userId = getIntent().getIntExtra("userId", -1);
+        eventId = getIntent().getIntExtra("eventId", -1);
+
+        dbHelper = new DatabaseHelper(this);
+        currentEvent = dbHelper.getEventById(eventId);
 
         tvEventName = findViewById(R.id.tvRatingEventName);
-        tvEventName.setText(eventName);
-
         btnPotvrdi = findViewById(R.id.btnPotvrdiOcenu);
+
+        if (currentEvent!=null){
+            String upis = getString(R.string.oceniDogadjaj) +": " + currentEvent.getName();
+            tvEventName.setText(upis);
+        }
 
 
         starButtons = new ArrayList<>();
@@ -49,12 +59,24 @@ public class RatingActivity extends AppCompatActivity {
 
         btnPotvrdi.setOnClickListener(v -> {
             if (selectedRating == 0) {
-                Toast.makeText(this, "Odaberite ocenu pre potvrde.", Toast.LENGTH_SHORT).show();
-            } else if (currentEvent != null) {
-                currentEvent.addRating(selectedRating);
-                Toast.makeText(this, "Ocena je sačuvana.", Toast.LENGTH_SHORT).show();
-                finish();
+                Toast.makeText(this, getString(R.string.odabirOcena), Toast.LENGTH_SHORT).show();
+                return;
             }
+            String rezultat = dbHelper.insertRating(userId, eventId, selectedRating);
+
+            switch (rezultat) {
+                case "SUCCESS":
+                    Toast.makeText(this, getString(R.string.uspesnaOcena), Toast.LENGTH_SHORT).show();
+                    finish();
+                    break;
+                case "ALREADY_RATED":
+                    Toast.makeText(this, getString(R.string.vecOcenjeno), Toast.LENGTH_SHORT).show();
+                    break;
+                default:
+                    Toast.makeText(this, getString(R.string.greskaOcena), Toast.LENGTH_SHORT).show();
+                    break;
+            }
+
         });
     }
 

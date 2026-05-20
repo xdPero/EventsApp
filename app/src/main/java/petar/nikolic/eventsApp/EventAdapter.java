@@ -88,7 +88,7 @@ public class EventAdapter extends BaseAdapter {
             holder.tvCapacity.setVisibility(View.VISIBLE);
 
             int freeSpots = event.getCapacity() - event.getAttendingCount();
-            String text = "Slobodnih mesta: " + freeSpots + "/" + event.getCapacity();
+            String text = R.string.slobodnihMjesta + freeSpots + "/" + event.getCapacity();
             holder.tvCapacity.setText(text);
 
             holder.mainContainer.setBackgroundColor(Color.LTGRAY);

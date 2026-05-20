@@ -220,23 +220,23 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         String[][] initialEvents = {
 
                 {"Fontana Bajić", "Tradicionalna studentska žurka", "Studentski dom Bajić", "29.05.2026 21:00", "Party", "0", "0"},
-                {"Brucošijada na Sajmu", "Doček nove generacije studenata", "Novosadski Sajam", "15.10.2026 22:00", "Party", "1", "1500"},
+                {"Brucošijada na Sajmu", "Doček nove generacije studenata", "Novosadski Sajam", "15.03.2026 22:00", "Party", "1", "1500"},
                 {"Klub 20/44", "Letnja žurka na splavu", "Savski kej, Beograd", "22.06.2026 23:30", "Party", "0", "0"},
 
 
                 {"EXIT Festival", "Nezaboravan provod na tvrđavi", "Petrovaradinska tvrđava", "10.07.2026 19:00", "Festival", "1", "20000"},
-                {"Belgrade Beer Fest", "Festival piva i rok muzike", "Ušće, Beograd", "15.08.2026 18:00", "Festival", "1", "10000"},
+                {"Belgrade Beer Fest", "Festival piva i rok muzike", "Ušće, Beograd", "15.04.2026 18:00", "Festival", "0", "10000"},
                 {"Lovefest", "Muzički vikend u Vrnjačkoj Banji", "Vrnjačka Banja", "06.08.2026 20:00", "Festival", "0", "0"},
 
 
-                {"Godišnje Fore", "Veče stand-up komedije", "Pozorište mladih", "05.11.2026 20:00", "Stand-Up and Theater", "1", "200"},
+                {"Godišnje Fore", "Veče stand-up komedije", "Pozorište mladih", "05.11.2026 20:00", "Stand-Up and Theater", "0", "200"},
                 {"Gospođa Ministarka", "Predstava po delu Branislava Nušića", "Srpsko narodno pozorište", "18.06.2026 19:30", "Stand-Up and Theater", "1", "500"},
                 {"Pub Kviz: Opšte Znanje", "Skupi ekipu i pokaži znanje", "Beer Garden", "12.06.2026 20:00", "Stand-Up and Theater", "0", "0"},
 
 
                 {"Koncert Partibrejkersa", "Čist rock and roll spektakl", "Dom Omladine", "05.06.2026 21:00", "Concert", "1", "1200"},
-                {"Akustično Veče", "Svirka uživo u laganom ritmu", "Gradska Pivnica", "25.05.2026 20:30", "Concert", "0", "0"},
-                {"Simfonijski Orkestar", "Izvođenje klasičnih remek-dela", "Sinagoga", "14.06.2026 19:00", "Concert", "1", "300"},
+                {"Akustično Veče", "Svirka uživo u laganom ritmu", "Gradska Pivnica", "15.05.2026 20:30", "Concert", "0", "0"},
+                {"Simfonijski Orkestar", "Izvođenje klasičnih remek-dela", "Sinagoga", "14.06.2026 19:00", "Concert", "0", "300"},
 
 
                 {"Beogradski Sajam Knjiga", "Međunarodni sajam knjiga", "Beogradski Sajam", "25.10.2026 10:00", "Exhibition", "0", "0"},
@@ -473,6 +473,62 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
         long result = db.insert(TABLE_EVENTS, null, cv);
         return result != -1;
+    }
+
+
+
+    public String insertRating(int userId, int eventId, int ratingValue) {
+        SQLiteDatabase db = this.getWritableDatabase();
+
+
+        String checkQuery = "SELECT 1 FROM " + TABLE_RATINGS + " WHERE " + COL_RATING_USER_ID + " = ? AND " + COL_RATING_EVENT_ID + " = ?";
+        Cursor cursor = db.rawQuery(checkQuery, new String[]{String.valueOf(userId), String.valueOf(eventId)});
+        if (cursor != null && cursor.moveToFirst()) {
+            cursor.close();
+            return "ALREADY_RATED";
+        }
+        if (cursor != null) cursor.close();
+
+        db.beginTransaction();
+        try {
+            ContentValues cvRating = new ContentValues();
+            cvRating.put(COL_RATING_USER_ID, userId);
+            cvRating.put(COL_RATING_EVENT_ID, eventId);
+            cvRating.put(COL_RATING_VALUE, ratingValue);
+            long ratingResult = db.insert(TABLE_RATINGS, null, cvRating);
+
+            if (ratingResult == -1) {
+                return "ERROR";
+            }
+
+            String eventQuery = "SELECT " + COL_EVENT_AVG_RATING + ", " + COL_EVENT_RATINGS_COUNT +
+                    " FROM " + TABLE_EVENTS + " WHERE " + COL_EVENT_ID + " = ?";
+            Cursor eventCursor = db.rawQuery(eventQuery, new String[]{String.valueOf(eventId)});
+
+            if (eventCursor != null && eventCursor.moveToFirst()) {
+                double stariProsek = eventCursor.getDouble(0);
+                int stariBrojOcena = eventCursor.getInt(1);
+                eventCursor.close();
+
+                int noviBrojOcena = stariBrojOcena + 1;
+                double novaProsecnaOcena = ((stariProsek * stariBrojOcena) + ratingValue) / noviBrojOcena;
+
+                novaProsecnaOcena = Math.round(novaProsecnaOcena * 100.0) / 100.0;
+                ContentValues cvEvent = new ContentValues();
+                cvEvent.put(COL_EVENT_AVG_RATING, novaProsecnaOcena);
+                cvEvent.put(COL_EVENT_RATINGS_COUNT, noviBrojOcena);
+
+                db.update(TABLE_EVENTS, cvEvent, COL_EVENT_ID + " = ?", new String[]{String.valueOf(eventId)});
+
+                db.setTransactionSuccessful();
+                return "SUCCESS";
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        } finally {
+            db.endTransaction();
+        }
+        return "ERROR";
     }
 
 

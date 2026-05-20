@@ -48,7 +48,7 @@ public class MainActivity extends AppCompatActivity {
         String password = passwordInput.getText().toString().trim();
 
         if (username.isEmpty() || password.isEmpty()) {
-            Toast.makeText(this, "Popunite sva obavezna polja.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, getString(R.string.popuniteSva), Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -70,7 +70,7 @@ public class MainActivity extends AppCompatActivity {
             startActivity(intent);
             finish();
         } else {
-            Toast.makeText(this, "Neispravno korisničko ime ili lozinka", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, getString(R.string.neispravnoLogin), Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -84,13 +84,13 @@ public class MainActivity extends AppCompatActivity {
         String password = passwordInput.getText().toString().trim();
 
         if (username.isEmpty() || email.isEmpty() || password.isEmpty()) {
-            Toast.makeText(this, "No fields shall be left blank", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, getString(R.string.popuniteSva), Toast.LENGTH_SHORT).show();
             return;
         }
         boolean registerConfirm = dbHelper.registerUser(username, email, password);
         if (!registerConfirm)
         {
-            Toast.makeText(this, "Register not valid", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, getString(R.string.neuspesnaRegistracija), Toast.LENGTH_SHORT).show();
         }
         else {
             int userId = dbHelper.getUserIdByUsername(username);
