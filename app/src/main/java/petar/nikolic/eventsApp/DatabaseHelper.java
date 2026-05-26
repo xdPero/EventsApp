@@ -171,7 +171,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         cv.put(COL_USER_PASSWORD, hashedPass);
         long rezultat = db.insert(TABLE_USERS, null,cv);
         return rezultat != -1;
-
     }
 
     public int getUserIdByUsername(String username) {
@@ -341,7 +340,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         List<Event> list = new java.util.ArrayList<>();
         SQLiteDatabase db = this.getReadableDatabase();
 
-        String query = "SELECT e.* FROM " + TABLE_EVENTS + " e " +
+        String query = "SELECT e.* FROM  " + TABLE_EVENTS + " e " +
                 "INNER JOIN " + TABLE_ATTENDANCE + " a ON e." + COL_EVENT_ID + " = a." + COL_ATT_EVENT_ID +
                 " WHERE a." + COL_ATT_USER_ID + " = ? AND a." + COL_ATT_PRESENCE + " = 'ZAINTERESOVAN'" +
                 " ORDER BY e." + COL_EVENT_PROMOTED + " DESC";

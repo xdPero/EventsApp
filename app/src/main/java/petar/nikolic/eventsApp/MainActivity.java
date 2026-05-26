@@ -9,6 +9,7 @@ import android.os.Bundle;
 import android.text.Layout;
 import android.view.View;
 import android.widget.Button;
+import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -38,6 +39,11 @@ public class MainActivity extends AppCompatActivity {
         passLay.setVisibility(View.VISIBLE);
         LinearLayout registerPotvrda = findViewById(R.id.registerFormaPotvrda);
         registerPotvrda.setVisibility(View.VISIBLE);
+        LinearLayout checkBox = findViewById(R.id.adminCheckBoxLayout);
+        checkBox.setVisibility(View.VISIBLE);
+        CheckBox box = findViewById(R.id.adminCheckBox);
+        box.setVisibility(View.VISIBLE);
+
     }
 
     public void loginConfirmation(View v) {
@@ -116,7 +122,8 @@ public class MainActivity extends AppCompatActivity {
         if (layRegLog.getVisibility() == View.GONE || layRegLog.getVisibility() == View.INVISIBLE) {
             findViewById(R.id.layoutLoginPolja).setVisibility(View.GONE);
             findViewById(R.id.loginDugmeForma).setVisibility(View.GONE);
-
+            findViewById(R.id.adminCheckBoxLayout).setVisibility(View.GONE);
+            findViewById(R.id.adminCheckBox).setVisibility(View.GONE);
             findViewById(R.id.layoutRegisterPolja).setVisibility(View.GONE);
             findViewById(R.id.layoutEmailPoljaReg).setVisibility(View.GONE);
             findViewById(R.id.layoutPasswordPoljaReg).setVisibility(View.GONE);

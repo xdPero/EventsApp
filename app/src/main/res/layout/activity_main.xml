@@ -77,6 +77,22 @@
             android:inputType="textPassword"
             android:layout_weight="1"/>
     </LinearLayout>
+    <LinearLayout
+        android:id="@+id/adminCheckBoxLayout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:orientation="horizontal">
+
+        <CheckBox
+            android:id="@+id/adminCheckBox"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/admin"
+            android:visibility="gone"
+            />
+
+    </LinearLayout>
 
     <LinearLayout
         android:id="@+id/registerFormaPotvrda"
