@@ -15,8 +15,18 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import org.json.JSONObject;
+
+import java.io.BufferedReader;
+import java.io.DataOutputStream;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
+import java.net.MalformedURLException;
+import java.net.URL;
+
 public class MainActivity extends AppCompatActivity {
     private DatabaseHelper dbHelper;
+    private final String SERVER_URL_BASE = "http://127.0.0.1:3000";
 
     public void formChangeLoginButtonPress(View v) {
         LinearLayout layRegLog = findViewById(R.id.layoutDugmici);
@@ -58,57 +68,190 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
 
-        Cursor cursor = dbHelper.loginUser(username, password);
+        Thread loginThread = new Thread(new Runnable() {
+            @Override
+            public void run() {
+                HttpURLConnection urlConnection = null;
+                try {
+                    URL url = new URL(SERVER_URL_BASE + "/login");
+                    urlConnection = (HttpURLConnection) url.openConnection();
 
-        if (cursor != null) {
-            int idIndex = cursor.getColumnIndexOrThrow(DatabaseHelper.COL_USER_ID);
-            int userId = cursor.getInt(idIndex);
-            String email = dbHelper.getEmailByUsername(username);
+                    urlConnection.setRequestMethod("POST");
+                    urlConnection.setRequestProperty("Content-Type", "application/json;charset=UTF-8");
+                    urlConnection.setRequestProperty("Accept", "application/json");
+                    urlConnection.setDoOutput(true);
+                    urlConnection.setDoInput(true);
 
-            cursor.close();
+                    // Pakovanje JSON tela zahteva
+                    JSONObject jsonObject = new JSONObject();
+                    jsonObject.put("username", username);
+                    jsonObject.put("password", password);
+                    DataOutputStream os = new DataOutputStream(urlConnection.getOutputStream());
+                    os.writeBytes(jsonObject.toString());
+                    os.flush();
+                    os.close();
 
-            Intent intent = new Intent(MainActivity.this, EventsActivity.class);
-            Bundle bundle = new Bundle();
-            bundle.putInt("userId", userId);
-            bundle.putString("username", username);
-            bundle.putString("email", email);
-            intent.putExtras(bundle);
-            startActivity(intent);
-            finish();
-        } else {
-            Toast.makeText(this, getString(R.string.neispravnoLogin), Toast.LENGTH_SHORT).show();
-        }
+                    int responseCode = urlConnection.getResponseCode();
+
+                    if (responseCode == HttpURLConnection.HTTP_OK) { // 200 OK [cite: 104]
+                        BufferedReader br = new BufferedReader(new InputStreamReader(urlConnection.getInputStream()));
+                        StringBuilder sb = new StringBuilder();
+                        String line;
+                        while ((line = br.readLine()) != null) {
+                            sb.append(line).append("\n");
+                        }
+                        br.close();
+
+                        JSONObject responseJson = new JSONObject(sb.toString());
+                        final String serverUserId = responseJson.getString("_id");
+                        final String email = responseJson.getString("email");
+                        final boolean serverIsAdmin = responseJson.getBoolean("isAdmin");
+
+                        runOnUiThread(new Runnable() {
+                            @Override
+                            public void run() {
+                                Intent intent = new Intent(MainActivity.this, EventsActivity.class);
+                                Bundle bundle = new Bundle();
+                                bundle.putString("userId", serverUserId);
+                                bundle.putString("username", username);
+                                bundle.putString("email", email);
+                                bundle.putBoolean("isAdmin", serverIsAdmin);
+                                intent.putExtras(bundle);
+                                startActivity(intent);
+                                finish();
+                            }
+                        });
+                    } else {
+                        runOnUiThread(new Runnable() {
+                            @Override
+                            public void run() {
+                                Toast.makeText(MainActivity.this, getString(R.string.neispravnoLogin), Toast.LENGTH_SHORT).show();
+                            }
+                        });
+                    }
+                } catch (Exception e) {
+                    e.printStackTrace();
+                    runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            Toast.makeText(MainActivity.this, getString(R.string.greskaServer), Toast.LENGTH_SHORT).show();
+                        }
+                    });
+                } finally {
+                    if (urlConnection != null) {
+                        urlConnection.disconnect();
+                    }
+                }
+            }
+        });
+        loginThread.start();
     }
 
     public void registerConfirmation(View v) {
         EditText usernameInput = findViewById(R.id.usernameUnosReg);
         EditText emailInput = findViewById(R.id.emailUnos);
         EditText passwordInput = findViewById(R.id.passwordUnosReg);
+        CheckBox adminCheckBox = findViewById(R.id.adminCheckBox);
 
         String username = usernameInput.getText().toString().trim();
         String email = emailInput.getText().toString().trim();
         String password = passwordInput.getText().toString().trim();
+        boolean isAdmin = adminCheckBox.isChecked();
 
         if (username.isEmpty() || email.isEmpty() || password.isEmpty()) {
             Toast.makeText(this, getString(R.string.popuniteSva), Toast.LENGTH_SHORT).show();
             return;
         }
-        boolean registerConfirm = dbHelper.registerUser(username, email, password);
-        if (!registerConfirm)
-        {
-            Toast.makeText(this, getString(R.string.neuspesnaRegistracija), Toast.LENGTH_SHORT).show();
-        }
-        else {
-            int userId = dbHelper.getUserIdByUsername(username);
-            Intent intent = new Intent(MainActivity.this, EventsActivity.class);
-            Bundle bundle = new Bundle();
-            bundle.putInt("userId", userId);
-            bundle.putString("username", username);
-            bundle.putString("email", email);
-            intent.putExtras(bundle);
-            startActivity(intent);
-            finish();
-        }
+        Thread t1 = new Thread(new Runnable() {
+            @Override
+            public void run() {
+                HttpURLConnection urlConnection = null;
+                try {
+                    URL url = new URL(SERVER_URL_BASE + "/users");
+                    urlConnection = (HttpURLConnection) url.openConnection();
+
+
+                    urlConnection.setRequestMethod("POST");
+                    urlConnection.setRequestProperty("Content-Type", "application/json;charset=UTF-8");
+                    urlConnection.setRequestProperty("Accept", "application/json");
+                    urlConnection.setDoOutput(true);
+                    urlConnection.setDoInput(true);
+
+                    urlConnection.connect();
+                    JSONObject jsonObject = new JSONObject();
+                    jsonObject.put("username", username);
+                    jsonObject.put("password", password);
+                    jsonObject.put("email", email);
+                    jsonObject.put("isAdmin", isAdmin);
+
+
+                    DataOutputStream os = new DataOutputStream(urlConnection.getOutputStream());
+                    os.writeBytes(jsonObject.toString());
+                    os.flush();
+                    os.close();
+
+                    int responseCode = urlConnection.getResponseCode();
+
+
+                    if (responseCode == HttpURLConnection.HTTP_OK) {
+                        BufferedReader br = new BufferedReader(new InputStreamReader(urlConnection.getInputStream()));
+                        StringBuilder sb = new StringBuilder();
+                        String line;
+                        while ((line = br.readLine()) != null) {
+                            sb.append(line).append("\n");
+                        }
+                        br.close();
+
+                        String jsonString = sb.toString();
+                        JSONObject responseJson = new JSONObject(jsonString);
+                        final String serverUserId = responseJson.getString("_id");
+                        final boolean serverIsAdmin = responseJson.getBoolean("isAdmin");
+
+
+                        runOnUiThread(new Runnable() {
+                            @Override
+                            public void run() {
+                                boolean registerConfirm = dbHelper.registerUser(username, email, password);
+                                if (!registerConfirm) {
+                                    Toast.makeText(MainActivity.this, getString(R.string.neuspesnaRegistracija), Toast.LENGTH_SHORT).show();
+                                } else {
+                                    Intent intent = new Intent(MainActivity.this, EventsActivity.class);
+                                    Bundle bundle = new Bundle();
+                                    bundle.putString("userId", serverUserId);
+                                    bundle.putString("username", username);
+                                    bundle.putString("email", email);
+                                    bundle.putBoolean("isAdmin", serverIsAdmin);
+                                    intent.putExtras(bundle);
+                                    startActivity(intent);
+                                    finish();
+                                }
+                            }
+                        });
+                    } else {
+                        runOnUiThread(new Runnable() {
+                            @Override
+                            public void run() {
+                                Toast.makeText(MainActivity.this, getString(R.string.korisnikPostoji), Toast.LENGTH_SHORT).show();
+                            }
+                        });
+                    }
+
+                } catch (Exception e) {
+                    e.printStackTrace();
+                    runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            Toast.makeText(MainActivity.this, getString(R.string.greskaServer), Toast.LENGTH_SHORT).show();
+                        }
+                    });
+                } finally {
+                    if (urlConnection != null) {
+                        urlConnection.disconnect();
+                    }
+                }
+            }
+        });
+        t1.start();
     }
     @Override
     protected void onCreate(Bundle savedInstanceState) {

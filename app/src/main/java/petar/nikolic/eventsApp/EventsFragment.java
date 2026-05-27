@@ -21,6 +21,7 @@
         private EventAdapter adapter;
         private DatabaseHelper dbHelper;
         private int userId;
+        private String serverUserId;
 
         private Button sveDugme;
         private Button partyDugme;
@@ -41,7 +42,13 @@
 
             dbHelper = new DatabaseHelper(getContext());
             if (getActivity() != null && getActivity().getIntent() != null) {
-                userId = getActivity().getIntent().getIntExtra("userId", -1);
+                serverUserId = getActivity().getIntent().getStringExtra("userId");
+                String username = getActivity().getIntent().getStringExtra("username");
+                if (username != null) {
+                    userId = dbHelper.getUserIdByUsername(username);
+                } else {
+                    userId = -1;
+                }
             }
             adapter = new EventAdapter(getContext(), userId);
             listView.setAdapter(adapter);
@@ -97,6 +104,26 @@
 
             return view;
         }
+
+        @Override
+        public void onViewCreated(View view, Bundle savedInstanceState) {
+            super.onViewCreated(view, savedInstanceState);
+
+            boolean fragmentIsAdmin = false;
+            if (getArguments() != null) {
+                fragmentIsAdmin = getArguments().getBoolean("isAdmin", false);
+            }
+
+            if (kreirajEvent != null) {
+                if (fragmentIsAdmin) {
+                    kreirajEvent.setVisibility(View.VISIBLE);
+                } else {
+                    kreirajEvent.setVisibility(View.GONE);
+                }
+            }
+        }
+
+
 
         private void selectButton(View selectedView) {
             Button clickedButton = (Button) selectedView;
