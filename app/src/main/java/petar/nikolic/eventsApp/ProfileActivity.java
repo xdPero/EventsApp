@@ -9,7 +9,7 @@
 
     public class ProfileActivity extends AppCompatActivity {
 
-        int userId;
+        String userId;
         String username;
         String email;
 
@@ -23,7 +23,7 @@
 
             username = getIntent().getStringExtra("username");
             email = getIntent().getStringExtra("email");
-            userId = getIntent().getIntExtra("userId", -1);
+            userId = getIntent().getStringExtra("userId");
 
             if (username != null) {
                 profileUsername.setText(username);
@@ -38,7 +38,7 @@
         {
             Intent intent = new Intent(ProfileActivity.this, PasswordActivity.class);
             Bundle bundle = new Bundle();
-            bundle.putInt("userId", userId);
+            bundle.putString("userId", userId);
             bundle.putString("username", username);
             intent.putExtras(bundle);
             startActivity(intent);

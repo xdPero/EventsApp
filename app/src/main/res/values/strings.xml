@@ -66,6 +66,14 @@
     <string name="admin">Admin</string>
     <string name="korisnikPostoji">Korisnik već postoji ili su uneti nevalidni podaci!</string>
     <string name="greskaServer">Greška u komunikaciji sa serverom!</string>
+    <string name="nijePrepoznat">Greška: Korisnik nije prepoznat</string>
+    <string name="svaPolja">Popunite sva polja</string>
+    <string name="lozinkaConflict">Nova lozinka ne može biti ista kao stara</string>
+    <string name="neispravnaLozinka">Trenutna lozinka nije ispravna</string>
+    <string name="lozinkaPromenjena">Lozinka je uspešno promenjena</string>
+    <string name="greskaBazaUpis">Greška pri upisu u bazu podataka</string>
+    <string name="serverOdbioLoz">Server je odbio izmenu lozinke</string>
+    <string name="greskaPromenaBaza">Lozinka izmenjena na serveru, ali je došlo do greške u lokalnoj bazi</string>
 
     <string-array name="kategorijeSpinner">
         <item>Party</item>
