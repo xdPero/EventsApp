@@ -74,6 +74,13 @@
     <string name="greskaBazaUpis">Greška pri upisu u bazu podataka</string>
     <string name="serverOdbioLoz">Server je odbio izmenu lozinke</string>
     <string name="greskaPromenaBaza">Lozinka izmenjena na serveru, ali je došlo do greške u lokalnoj bazi</string>
+    <string name="formatDatuma">Format mora biti dd.MM.yyyy HH:mm (npr. 25.05.2026 19:00)</string>
+    <string name="neispravanDatum">Neispravan format datuma!</string>
+    <string name="validanKapacitet">Unesite ispravan kapacitet.</string>
+    <string name="uspesnoKreiran">Događaj uspešno kreiran</string>
+    <string name="dogadjajUspesanUpisNeuspesan">Događaj kreiran na serveru, ali upis u lokalnu bazu nije uspeo</string>
+    <string name="serverOdbioKreiranje">Server je odbio kreiranje događaja.</string>
+
 
     <string-array name="kategorijeSpinner">
         <item>Party</item>

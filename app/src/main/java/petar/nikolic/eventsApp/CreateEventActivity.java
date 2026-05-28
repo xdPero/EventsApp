@@ -10,21 +10,31 @@ import android.widget.EditText;
 import android.widget.Spinner;
 import android.widget.Toast;
 
+import org.json.JSONObject;
+
+import java.io.BufferedReader;
+import java.io.DataOutputStream;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Locale;
 
 public class CreateEventActivity extends AppCompatActivity {
     private DatabaseHelper dbHelper;
-    int kapacitet;
+    int kapacitet = 0;
+    private String userId;
+
+    private final String SERVER_URL_BASE = "http://127.0.0.1:3000";
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_create_event);
 
         dbHelper = new DatabaseHelper(this);
-
-
+        userId = getIntent().getStringExtra("userId");
 
         Spinner spinner = findViewById(R.id.spinnerKategorija);
         ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(this,
@@ -44,6 +54,7 @@ public class CreateEventActivity extends AppCompatActivity {
 
         cbPromoted.setOnCheckedChangeListener((buttonView, isChecked) -> {
             etKapacitet.setVisibility(isChecked ? View.VISIBLE : View.GONE);
+            if (!isChecked) kapacitet=0;
         });
 
 
@@ -56,7 +67,7 @@ public class CreateEventActivity extends AppCompatActivity {
             String kategorija = spinner.getSelectedItem().toString();
 
             if (naziv.isEmpty() || lokacija.isEmpty() || datum.isEmpty()) {
-                Toast.makeText(this, "Popunite sva obavezna polja.", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, getString(R.string.popuniteSva), Toast.LENGTH_SHORT).show();
                 return;
             }
 
@@ -66,8 +77,8 @@ public class CreateEventActivity extends AppCompatActivity {
             try {
                 sdf.parse(datum);
             } catch (ParseException e) {
-                etDatum.setError("Format mora biti dd.MM.yyyy HH:mm (npr. 25.05.2026 19:00)");
-                Toast.makeText(this, "Neispravan format datuma!", Toast.LENGTH_SHORT).show();
+                etDatum.setError(getString(R.string.formatDatuma));
+                Toast.makeText(this, getString(R.string.neispravanDatum), Toast.LENGTH_SHORT).show();
                 return;
             }
 
@@ -76,27 +87,99 @@ public class CreateEventActivity extends AppCompatActivity {
 
             if (cbPromoted.isChecked()) {
                 String kapString = etKapacitet.getText().toString().trim();
-
-
                 if (kapString.isEmpty() || Integer.parseInt(kapString) <= 0) {
-                    Toast.makeText(this, "Unesite ispravan kapacitet.", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, getString(R.string.validanKapacitet), Toast.LENGTH_SHORT).show();
                     return;
                 }
-
                 kapacitet = Integer.parseInt(kapString);
             }
-
-            boolean isInserted = dbHelper.insertEvent(naziv, opis, lokacija, datum, kategorija, promoted, kapacitet);
-            if(isInserted)
-            {
-                Toast.makeText(this, "Događaj uspešno kreiran", Toast.LENGTH_SHORT).show();
-            }
-            else
-            {
-                Toast.makeText(this, "Greška pri upisu u bazu", Toast.LENGTH_SHORT).show();
+            else{
+                kapacitet=0;
             }
 
-            finish();
+            Thread networkThread = new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    HttpURLConnection urlConnection = null;
+                    try{
+                        URL url = new URL(SERVER_URL_BASE + "/events");
+                        urlConnection = (HttpURLConnection) url.openConnection();
+                        urlConnection.setRequestMethod("POST");
+                        urlConnection.setRequestProperty("Content-Type", "application/json;charset=UTF-8");
+                        urlConnection.setRequestProperty("Accept", "application/json");
+                        urlConnection.setDoOutput(true);
+                        urlConnection.setDoInput(true);
+
+                        JSONObject jsonObject = new JSONObject();
+                        jsonObject.put("name", naziv);
+                        jsonObject.put("description", opis);
+                        jsonObject.put("location", lokacija);
+                        jsonObject.put("eventTime", datum);
+                        jsonObject.put("category", kategorija);
+                        jsonObject.put("promoted", cbPromoted.isChecked());
+                        jsonObject.put("capacity", kapacitet);
+
+                        DataOutputStream os = new DataOutputStream(urlConnection.getOutputStream());
+                        os.writeBytes(jsonObject.toString());
+                        os.flush();
+                        os.close();
+
+                        int responseCode = urlConnection.getResponseCode();
+                        if (responseCode == HttpURLConnection.HTTP_OK){
+                            BufferedReader br = new BufferedReader(new InputStreamReader(urlConnection.getInputStream()));
+                            StringBuilder sb = new StringBuilder();
+                            String line;
+                            while ((line = br.readLine()) != null)
+                            {
+                                sb.append(line).append("\n");
+                            }
+                            br.close();
+                            JSONObject responseJson = new JSONObject(sb.toString());
+                            final String serverEventId = responseJson.getString("_id");
+                            int promotedInt = cbPromoted.isChecked() ? 1 : 0;
+                            final boolean isInserted = dbHelper.insertEvent(naziv, opis, lokacija, datum,
+                                    kategorija, promotedInt, kapacitet);
+
+                            runOnUiThread(new Runnable() {
+                                @Override
+                                public void run() {
+                                    if (isInserted)
+                                    {
+                                        Toast.makeText(CreateEventActivity.this, getString(R.string.uspesnoKreiran), Toast.LENGTH_SHORT).show();
+                                        finish();
+                                    }
+                                    else{
+                                        Toast.makeText(CreateEventActivity.this, getString(R.string.dogadjajUspesanUpisNeuspesan), Toast.LENGTH_SHORT).show();
+                                        finish();
+                                    }
+                                }
+                            });
+                        }
+                        else{
+                            runOnUiThread(new Runnable() {
+                                @Override
+                                public void run() {
+                                    Toast.makeText(CreateEventActivity.this, getString(R.string.serverOdbioKreiranje), Toast.LENGTH_SHORT).show();
+                                }
+                            });
+                        }
+                    } catch(Exception e){
+                        e.printStackTrace();
+                        runOnUiThread(new Runnable(){
+                            @Override
+                            public void run() {
+                             Toast.makeText(CreateEventActivity.this, getString(R.string.serverOdbioKreiranje), Toast.LENGTH_SHORT).show();
+                            }
+                        });
+                    } finally{
+                        if (urlConnection != null)
+                        {
+                            urlConnection.disconnect();
+                        }
+                    }
+                }
+            });
+            networkThread.start();
         });
     }
 
