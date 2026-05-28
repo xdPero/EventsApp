@@ -288,7 +288,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             imageRes = R.drawable.concert;
         } else if (kategorija.equalsIgnoreCase("Exhibition")) {
             imageRes = R.drawable.exhibition;
-        } else if (kategorija.equalsIgnoreCase("Stand-Up and Theater") || kategorija.equalsIgnoreCase("Stand-Up And Theater")) {
+        } else if (kategorija.equalsIgnoreCase("Stand-Up and Theater") || kategorija.equalsIgnoreCase("Stand-Up And Theater") || kategorija.equalsIgnoreCase("Stand-Up & Theater")) {
             imageRes = R.drawable.standup_theater;
         } else if (kategorija.equalsIgnoreCase("Sport")) {
             imageRes = R.drawable.sport;
@@ -529,6 +529,26 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             db.endTransaction();
         }
         return "ERROR";
+    }
+
+    public void deleteAllEvents() {
+        SQLiteDatabase db = this.getWritableDatabase();
+
+        db.delete(TABLE_ATTENDANCE, null, null);
+        db.delete(TABLE_RATINGS, null, null);
+        db.delete(TABLE_EVENTS, null, null);
+    }
+
+    public void deleteEventsByCategory(String category) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        try {
+            db.execSQL("PRAGMA foreign_keys = OFF;");
+
+            db.delete(TABLE_EVENTS, COL_EVENT_CATEGORY + " = ?", new String[]{category});
+            db.execSQL("PRAGMA foreign_keys = ON;");
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
 

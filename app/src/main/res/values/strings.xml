@@ -80,6 +80,9 @@
     <string name="uspesnoKreiran">Događaj uspešno kreiran</string>
     <string name="dogadjajUspesanUpisNeuspesan">Događaj kreiran na serveru, ali upis u lokalnu bazu nije uspeo</string>
     <string name="serverOdbioKreiranje">Server je odbio kreiranje događaja.</string>
+    <string name="greskaOsvezavanjeServer">Greška pri osvežavanju događaja sa servera!</string>
+    <string name="serverStatus">Server vratio status: </string>
+    <string name="greska">Greška: </string>
 
 
     <string-array name="kategorijeSpinner">

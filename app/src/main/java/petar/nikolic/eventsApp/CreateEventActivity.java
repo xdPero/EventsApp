@@ -184,14 +184,23 @@ public class CreateEventActivity extends AppCompatActivity {
     }
 
     private int ikonicaZaDogadjaj(String category) {
-        switch (category) {
-            case "Concert": return R.drawable.concert;
-            case "Exhibition": return R.drawable.exhibition;
-            case "Festival": return R.drawable.festival;
-            case "Party": return R.drawable.party;
-            case "Sport": return R.drawable.sport;
-            case "Stand-Up & Theater": return R.drawable.standup_theater;
-            default: return R.drawable.party;
+        if (category == null) {
+            return R.drawable.party;
+        }
+        if (category.equals("Stand-up & Theater")) {
+            return R.drawable.standup_theater;
+        } else if (category.equals("Concert")) {
+            return R.drawable.concert;
+        } else if (category.equals("Exhibition")) {
+            return R.drawable.exhibition;
+        } else if (category.equals("Festival")) {
+            return R.drawable.festival;
+        } else if (category.equals("Party")) {
+            return R.drawable.party;
+        } else if (category.equals("Sport")) {
+            return R.drawable.sport;
+        } else {
+            return R.drawable.party;
         }
     }
 }

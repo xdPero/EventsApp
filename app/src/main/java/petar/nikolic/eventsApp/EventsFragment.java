@@ -12,6 +12,15 @@
     import android.widget.AdapterView;
     import android.widget.Button;
     import android.widget.ListView;
+    import android.widget.Toast;
+
+    import org.json.JSONArray;
+    import org.json.JSONObject;
+
+    import java.io.BufferedReader;
+    import java.io.InputStreamReader;
+    import java.net.HttpURLConnection;
+    import java.net.URL;
     import java.util.List;
 
 
@@ -32,6 +41,7 @@
         private Button sportDugme;
         private Button kreirajEvent;
 
+        private final String SERVER_URL_BASE = "http://127.0.0.1:3000";
 
         @Override
         public View onCreateView(LayoutInflater inflater, ViewGroup container,
@@ -127,7 +137,6 @@
 
         private void selectButton(View selectedView) {
             Button clickedButton = (Button) selectedView;
-
             String category = clickedButton.getText().toString().trim();
 
             Button[] buttons = {
@@ -150,22 +159,28 @@
 
 
             if (clickedButton == sveDugme) {
-                adapter.setEvents(dbHelper.getSortedEvents());
+                osveziDogadjajeSaServera(null);
+            } else if (clickedButton == partyDugme) {
+                osveziDogadjajeSaServera("Party");
+            } else if (clickedButton == festivalDugme) {
+                osveziDogadjajeSaServera("Festival");
             } else if (clickedButton == sutDugme) {
-                adapter.setEvents(dbHelper.getSortedEventsByCategory(getString(R.string.StandUp)));
+                osveziDogadjajeSaServera("Stand-Up & Theater");
+            } else if (clickedButton == exhibitionDugme) {
+                osveziDogadjajeSaServera("Exhibition");
+            } else if (clickedButton == concertDugme) {
+                osveziDogadjajeSaServera("Concert");
             } else if (clickedButton == sportDugme) {
-                adapter.setEvents(dbHelper.getSortedEventsByCategory(getString(R.string.Sport)));
-            } else {
-                adapter.setEvents(dbHelper.getSortedEventsByCategory(category));
+                osveziDogadjajeSaServera("Sport");
             }
         }
 
-        @Override
+
         public void onResume() {
             super.onResume();
-            osveziPodatkeIzBaze();
+            osveziDogadjajeSaServera(null);
         }
-        private void osveziPodatkeIzBaze() {
+        /*private void osveziPodatkeIzBaze() {
             if (dbHelper == null || adapter == null) return;
             if (sveDugme != null && sveDugme.getBackground() != null) {
 
@@ -173,6 +188,109 @@
 
                     adapter.setEvents(dbHelper.getSortedEvents());
                 }
+            }
+        }*/
+
+
+        private void osveziDogadjajeSaServera(final String kategorija) {
+            Thread networkThread = new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    HttpURLConnection urlConnection = null;
+                    try {
+                        String urlString = SERVER_URL_BASE + "/events";
+                        if (kategorija != null) {
+                            urlString += "/" + java.net.URLEncoder.encode(kategorija, "UTF-8").replaceAll("\\+", "%20");
+                        }
+
+                        URL url = new URL(urlString);
+                        urlConnection = (HttpURLConnection) url.openConnection();
+                        urlConnection.setRequestMethod("GET");
+                        urlConnection.setRequestProperty("Accept", "application/json");
+
+                        int responseCode = urlConnection.getResponseCode();
+
+                        if (responseCode == HttpURLConnection.HTTP_OK) { // 200 OK
+                            BufferedReader br = new BufferedReader(new InputStreamReader(urlConnection.getInputStream()));
+                            StringBuilder sb = new StringBuilder();
+                            String line;
+                            while ((line = br.readLine()) != null) {
+                                sb.append(line).append("\n");
+                            }
+                            br.close();
+
+                            JSONArray jsonArray = new JSONArray(sb.toString());
+
+
+                            if (kategorija == null) {
+                                dbHelper.deleteAllEvents();
+                            } else {
+                                dbHelper.deleteEventsByCategory(kategorija);
+                            }
+                            for (int i = 0; i < jsonArray.length(); i++) {
+                                JSONObject obj = jsonArray.getJSONObject(i);
+
+                                String name = obj.optString("name", "Nepoznat događaj");
+                                String description = obj.optString("description", "");
+                                String location = obj.optString("location", "Nepoznata lokacija");
+                                String eventTime = obj.optString("eventTime", "");
+                                String categoryName = obj.optString("category", "");
+
+
+                                int promoted = 0;
+                                if (obj.has("promoted")) {
+                                    promoted = obj.getBoolean("promoted") ? 1 : 0;
+                                }
+
+                                int capacity = 0;
+                                if (obj.has("capacity")) {
+                                    capacity = obj.getInt("capacity");
+                                }
+
+                                dbHelper.insertEvent(name, description, location, eventTime, categoryName, promoted, capacity);
+                            }
+
+
+                            if (getActivity() != null) {
+                                getActivity().runOnUiThread(new Runnable() {
+                                    @Override
+                                    public void run() {
+                                        if (kategorija == null) {
+                                            adapter.setEvents(dbHelper.getSortedEvents());
+                                        } else {
+                                            adapter.setEvents(dbHelper.getSortedEventsByCategory(kategorija));
+                                        }
+                                    }
+                                });
+                            }
+                        } else {
+                            prikaziGreskuNaGlavnojNiti(getString(R.string.serverStatus) + responseCode);
+                        }
+                    } catch (Exception e) {
+                        e.printStackTrace();
+                        prikaziGreskuNaGlavnojNiti(e.getMessage());
+                    } finally {
+                        if (urlConnection != null) {
+                            urlConnection.disconnect();
+                        }
+                    }
+                }
+            });
+            networkThread.start();
+        }
+
+        private void prikaziGreskuNaGlavnojNiti(final String detaljiGreške) {
+            if (getActivity() != null) {
+                getActivity().runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (detaljiGreške != null) {
+                            Toast.makeText(getContext(), getString(R.string.greska) + detaljiGreške, Toast.LENGTH_LONG).show();
+                        } else {
+                            Toast.makeText(getContext(), getString(R.string.greskaOsvezavanjeServer), Toast.LENGTH_SHORT).show();
+                        }
+                    }
+                });
             }
         }
 
