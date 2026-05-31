@@ -591,6 +591,18 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return rows > 0;
     }
 
+    public int getLocalUserIdByServerId(String serverId) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        String query = "SELECT " + COL_USER_ID + " FROM " + TABLE_USERS + " WHERE " + COL_SERVER_ID + " = ?";
+        Cursor cursor = db.rawQuery(query, new String[]{serverId});
+        int id = -1;
+        if (cursor != null && cursor.moveToFirst()) {
+            id = cursor.getInt(0);
+            cursor.close();
+        }
+        return id;
+    }
+
 
 
 }

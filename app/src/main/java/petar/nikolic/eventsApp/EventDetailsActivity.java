@@ -26,19 +26,17 @@ public class EventDetailsActivity extends AppCompatActivity {
     private int free;
 
     private TextView tvFreeSlots;
-    private final String SERVER_URL_BASE = "http://127.0.0.1:3000"; // Napomena: Ako koristiš Android Emulator, 127.0.0.1 je sam emulator. Koristi 10.0.2.2 za localhost računara!
+    private final String SERVER_URL_BASE = "http://127.0.0.1:3000";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_event_details);
         dbHelper = new DatabaseHelper(this);
-
-        // OVDE JE BILA GREŠKA: String username = null; je gazio sve!
         eventId = getIntent().getIntExtra("eventId", -1);
         serverUserId = getIntent().getStringExtra("userId");
         String username = getIntent().getStringExtra("username");
-        localUserId = getIntent().getIntExtra("localUserId", -1); // Pokušaj direktnog čitanja
+        localUserId = getIntent().getIntExtra("localUserId", -1);
 
         // Ako lokalni ID nije stigao direktno, potraži preko username-a
         if (localUserId == -1 && username != null && !username.isEmpty()) {
