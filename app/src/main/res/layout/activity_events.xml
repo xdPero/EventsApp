@@ -73,8 +73,9 @@
             android:text="@string/Friends"
             android:backgroundTint="@color/purple_700"
             android:textAlignment="center"
+            android:onClick="friendsButtonClick"
             android:layout_weight="1"
-            android:enabled="false"
+            android:enabled="true"
             />
 
 

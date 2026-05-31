@@ -85,7 +85,8 @@
     <string name="greska">Greška: </string>
     <string name="vecPrijavljeni">Već ste prijavljeni na ovaj događaj!</string>
     <string name="vecZainteresovan">Već ste označili interesovanje za ovaj događaj!</string>
-
+    <string name="friendsActivity">Friends Activity</string>
+    <string name="noFriendsActivity">No Friends Activity</string>
 
     <string-array name="kategorijeSpinner">
         <item>Party</item>

@@ -87,6 +87,18 @@ public class EventsActivity extends AppCompatActivity {
         startActivity(intent);
     }
 
+    public void friendsButtonClick(View v) {
+        FriendsFragment fragment = new FriendsFragment();
+        Bundle args = new Bundle();
+        args.putString("userId", userId);
+        args.putString("username", username);
+        fragment.setArguments(args);
+        getSupportFragmentManager().beginTransaction()
+                .replace(R.id.kontejnerFragmenata, fragment)
+                .commit();
+    }
+
+
     @Override
     public void onBackPressed() {
         Toast.makeText(this, getString(R.string.vecPrijavljeniActivity), Toast.LENGTH_SHORT).show();
