@@ -1,297 +1,314 @@
-    package petar.nikolic.eventsApp;
+package petar.nikolic.eventsApp;
 
-    import android.content.Intent;
-    import android.graphics.Color;
-    import android.os.Bundle;
-    import petar.nikolic.eventsApp.AppData;
-    import androidx.fragment.app.Fragment;
+import android.content.Intent;
+import android.graphics.Color;
+import android.os.Bundle;
+import androidx.fragment.app.Fragment;
 
-    import android.view.LayoutInflater;
-    import android.view.View;
-    import android.view.ViewGroup;
-    import android.widget.AdapterView;
-    import android.widget.Button;
-    import android.widget.ListView;
-    import android.widget.Toast;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.AdapterView;
+import android.widget.Button;
+import android.widget.ListView;
+import android.widget.Toast;
 
-    import org.json.JSONArray;
-    import org.json.JSONObject;
+import org.json.JSONArray;
+import org.json.JSONObject;
 
-    import java.io.BufferedReader;
-    import java.io.InputStreamReader;
-    import java.net.HttpURLConnection;
-    import java.net.URL;
-    import java.util.List;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.List;
+
+public class EventsFragment extends Fragment {
+
+    private EventAdapter adapter;
+    private DatabaseHelper dbHelper;
+    private int userId;
+    private String serverUserId;
+    private String username;
+
+    private Button sveDugme;
+    private Button partyDugme;
+    private Button festivalDugme;
+    private Button sutDugme;
+    private Button exhibitionDugme;
+    private Button concertDugme;
+    private Button sportDugme;
+    private Button kreirajEvent;
+
+    private final String SERVER_URL_BASE = "http://127.0.0.1:3000";
+
+    @Override
+    public View onCreateView(LayoutInflater inflater, ViewGroup container,
+                             Bundle savedInstanceState) {
+        View view = inflater.inflate(R.layout.fragment_events, container, false);
+        ListView listView = view.findViewById(R.id.listaDogadjaja);
+
+        dbHelper = new DatabaseHelper(getContext());
+        if (getArguments() != null) {
+            serverUserId = getArguments().getString("userId");
+             username = getArguments().getString("username");
+            if (username != null) {
+                userId = dbHelper.getUserIdByUsername(username);
+            } else {
+                userId = -1;
+            }
+        }
+        android.util.Log.e("MOJ_LOG_EVENTS_FRAG", "serverUserId: " + serverUserId);
+
+        adapter = new EventAdapter(getContext(), userId);
+        listView.setAdapter(adapter);
+
+        List<Event> events = dbHelper.getSortedEvents();
+        adapter.setEvents(events);
+
+        sveDugme = view.findViewById(R.id.sveDugme);
+        partyDugme = view.findViewById(R.id.partyDugme);
+        festivalDugme = view.findViewById(R.id.festivalDugme);
+        sutDugme = view.findViewById(R.id.sutDugme);
+        exhibitionDugme = view.findViewById(R.id.ExhibitionDugme);
+        sportDugme = view.findViewById(R.id.sportDugme);
+        concertDugme = view.findViewById(R.id.concertDugme);
+        kreirajEvent = view.findViewById(R.id.dodajEventDugme);
+
+        kreirajEvent.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent intent = new Intent(getActivity(), CreateEventActivity.class);
 
 
+                String realizovaniUserId = serverUserId;
+                if ((realizovaniUserId == null || realizovaniUserId.isEmpty()) && getActivity() instanceof EventsActivity) {
+                    realizovaniUserId = ((EventsActivity) getActivity()).userId;
+                }
+                android.util.Log.e("MOJ_LOG",
+                        "Fragment serverUserId = " + serverUserId);
 
-    public class EventsFragment extends Fragment {
+                android.util.Log.e("MOJ_LOG",
+                        "Activity userId = " + ((EventsActivity)getActivity()).userId);
 
-        private EventAdapter adapter;
-        private DatabaseHelper dbHelper;
-        private int userId;
-        private String serverUserId;
+                intent.putExtra("userId", realizovaniUserId);
 
-        private Button sveDugme;
-        private Button partyDugme;
-        private Button festivalDugme;
-        private Button sutDugme;
-        private Button exhibitionDugme;
-        private Button concertDugme;
-        private Button sportDugme;
-        private Button kreirajEvent;
-
-        private final String SERVER_URL_BASE = "http://127.0.0.1:3000";
-
-        @Override
-        public View onCreateView(LayoutInflater inflater, ViewGroup container,
-                                 Bundle savedInstanceState) {
-
-            View view = inflater.inflate(R.layout.fragment_events, container, false);
-            ListView listView = view.findViewById(R.id.listaDogadjaja);
-
-            dbHelper = new DatabaseHelper(getContext());
-            if (getActivity() != null && getActivity().getIntent() != null) {
-                serverUserId = getActivity().getIntent().getStringExtra("userId");
                 String username = getActivity().getIntent().getStringExtra("username");
-                if (username != null) {
-                    userId = dbHelper.getUserIdByUsername(username);
-                } else {
-                    userId = -1;
-                }
+                intent.putExtra("username", username);
+                startActivity(intent);
             }
-            adapter = new EventAdapter(getContext(), userId);
-            listView.setAdapter(adapter);
+        });
 
-            List<Event> events = dbHelper.getSortedEvents();
-            adapter.setEvents(events);
+        listView.setOnItemClickListener(new AdapterView.OnItemClickListener() {
+            @Override
+            public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
+                Event selectedEvent = (Event) adapter.getItem(position);
 
+                Intent intent = new Intent(getActivity(), EventDetailsActivity.class);
 
-            sveDugme = view.findViewById(R.id.sveDugme);
-            partyDugme = view.findViewById(R.id.partyDugme);
-            festivalDugme = view.findViewById(R.id.festivalDugme);
-            sutDugme = view.findViewById(R.id.sutDugme);
-            exhibitionDugme = view.findViewById(R.id.ExhibitionDugme);
-            sportDugme = view.findViewById(R.id.sportDugme);
-            concertDugme = view.findViewById(R.id.concertDugme);
-            kreirajEvent = view.findViewById(R.id.dodajEventDugme);
+                // 1. ID događaja
+                intent.putExtra("eventId", selectedEvent.getId());
 
-
-            kreirajEvent.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    Intent intent = new Intent(getActivity(), CreateEventActivity.class);
-                    intent.putExtra("userId", userId);
-                    startActivity(intent);
+                // 2. SERVER_USER_ID (String) - čupamo iz fragmenta ili aktivnosti
+                String ispravanServerUserId = serverUserId;
+                if ((ispravanServerUserId == null || ispravanServerUserId.isEmpty()) && getActivity() instanceof EventsActivity) {
+                    ispravanServerUserId = ((EventsActivity) getActivity()).userId;
                 }
-            });
+                intent.putExtra("userId", ispravanServerUserId);
 
+                // 3. Username
+                intent.putExtra("username", username);
 
-            listView.setOnItemClickListener(new AdapterView.OnItemClickListener() {
-                @Override
-                public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
-                    Event selectedEvent = (Event) adapter.getItem(position);
-                    Intent intent = new Intent(getActivity(), EventDetailsActivity.class);
-                    intent.putExtra("eventId", selectedEvent.getId());
-                    intent.putExtra("userId", userId);
-                    startActivity(intent);
-                }
-            });
+                // 4. Lokalni ID (int) ako ti zatreba za SQLite operacije
+                intent.putExtra("localUserId", userId);
 
+                startActivity(intent);
+            }
+        });
 
-            View.OnClickListener listener = this::selectButton;
+        View.OnClickListener listener = this::selectButton;
 
-            sveDugme.setOnClickListener(listener);
-            partyDugme.setOnClickListener(listener);
-            festivalDugme.setOnClickListener(listener);
-            sutDugme.setOnClickListener(listener);
-            concertDugme.setOnClickListener(listener);
-            exhibitionDugme.setOnClickListener(listener);
-            sportDugme.setOnClickListener(listener);
+        sveDugme.setOnClickListener(listener);
+        partyDugme.setOnClickListener(listener);
+        festivalDugme.setOnClickListener(listener);
+        sutDugme.setOnClickListener(listener);
+        concertDugme.setOnClickListener(listener);
+        exhibitionDugme.setOnClickListener(listener);
+        sportDugme.setOnClickListener(listener);
 
-            selectButton(sveDugme);
+        selectButton(sveDugme);
 
+        return view;
+    }
 
-            return view;
+    @Override
+    public void onViewCreated(View view, Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+
+        boolean fragmentIsAdmin = false;
+        if (getArguments() != null) {
+            fragmentIsAdmin = getArguments().getBoolean("isAdmin", false);
         }
 
-        @Override
-        public void onViewCreated(View view, Bundle savedInstanceState) {
-            super.onViewCreated(view, savedInstanceState);
-
-            boolean fragmentIsAdmin = false;
-            if (getArguments() != null) {
-                fragmentIsAdmin = getArguments().getBoolean("isAdmin", false);
-            }
-
-            if (kreirajEvent != null) {
-                if (fragmentIsAdmin) {
-                    kreirajEvent.setVisibility(View.VISIBLE);
-                } else {
-                    kreirajEvent.setVisibility(View.GONE);
-                }
+        if (kreirajEvent != null) {
+            if (fragmentIsAdmin) {
+                kreirajEvent.setVisibility(View.VISIBLE);
+            } else {
+                kreirajEvent.setVisibility(View.GONE);
             }
         }
+    }
 
+    private void selectButton(View selectedView) {
+        Button clickedButton = (Button) selectedView;
 
+        Button[] buttons = {
+                sveDugme, partyDugme, festivalDugme, sutDugme,
+                exhibitionDugme, concertDugme, sportDugme
+        };
 
-        private void selectButton(View selectedView) {
-            Button clickedButton = (Button) selectedView;
-            String category = clickedButton.getText().toString().trim();
-
-            Button[] buttons = {
-                    sveDugme,
-                    partyDugme,
-                    festivalDugme,
-                    sutDugme,
-                    exhibitionDugme,
-                    concertDugme,
-                    sportDugme
-            };
-
-            for (Button b : buttons) {
-                b.setBackgroundColor(Color.BLACK);
-                b.setTextColor(Color.WHITE);
-            }
-
-            clickedButton.setBackgroundColor(Color.parseColor("#8000FF"));
-            clickedButton.setTextColor(Color.WHITE);
-
-
-            if (clickedButton == sveDugme) {
-                osveziDogadjajeSaServera(null);
-            } else if (clickedButton == partyDugme) {
-                osveziDogadjajeSaServera("Party");
-            } else if (clickedButton == festivalDugme) {
-                osveziDogadjajeSaServera("Festival");
-            } else if (clickedButton == sutDugme) {
-                osveziDogadjajeSaServera("Stand-Up & Theater");
-            } else if (clickedButton == exhibitionDugme) {
-                osveziDogadjajeSaServera("Exhibition");
-            } else if (clickedButton == concertDugme) {
-                osveziDogadjajeSaServera("Concert");
-            } else if (clickedButton == sportDugme) {
-                osveziDogadjajeSaServera("Sport");
-            }
+        for (Button b : buttons) {
+            b.setBackgroundColor(Color.BLACK);
+            b.setTextColor(Color.WHITE);
         }
 
+        clickedButton.setBackgroundColor(Color.parseColor("#8000FF"));
+        clickedButton.setTextColor(Color.WHITE);
 
-        public void onResume() {
-            super.onResume();
+        if (clickedButton == sveDugme) {
             osveziDogadjajeSaServera(null);
+        } else if (clickedButton == partyDugme) {
+            osveziDogadjajeSaServera("Party");
+        } else if (clickedButton == festivalDugme) {
+            osveziDogadjajeSaServera("Festival");
+        } else if (clickedButton == sutDugme) {
+            osveziDogadjajeSaServera("Stand-Up & Theater");
+        } else if (clickedButton == exhibitionDugme) {
+            osveziDogadjajeSaServera("Exhibition");
+        } else if (clickedButton == concertDugme) {
+            osveziDogadjajeSaServera("Concert");
+        } else if (clickedButton == sportDugme) {
+            osveziDogadjajeSaServera("Sport");
         }
-        /*private void osveziPodatkeIzBaze() {
-            if (dbHelper == null || adapter == null) return;
-            if (sveDugme != null && sveDugme.getBackground() != null) {
+    }
 
-                if (sveDugme.getText().toString().contains(getString(R.string.Sve))) {
+    public void onResume() {
+        super.onResume();
+        osveziDogadjajeSaServera(null);
+    }
 
-                    adapter.setEvents(dbHelper.getSortedEvents());
+    private void osveziDogadjajeSaServera(final String kategorija) {
+        Thread networkThread = new Thread(new Runnable() {
+            @Override
+            public void run() {
+                HttpURLConnection urlConnection = null;
+                try {
+                    String urlString = SERVER_URL_BASE + "/events";
+                    if (kategorija != null) {
+                        urlString += "/" + java.net.URLEncoder.encode(kategorija, "UTF-8").replaceAll("\\+", "%20");
+                    }
+
+                    URL url = new URL(urlString);
+                    urlConnection = (HttpURLConnection) url.openConnection();
+                    urlConnection.setRequestMethod("GET");
+                    urlConnection.setRequestProperty("Accept", "application/json");
+
+                    int responseCode = urlConnection.getResponseCode();
+
+                    if (responseCode == HttpURLConnection.HTTP_OK) {
+                        BufferedReader br = new BufferedReader(new InputStreamReader(urlConnection.getInputStream()));
+                        StringBuilder sb = new StringBuilder();
+                        String line;
+                        while ((line = br.readLine()) != null) {
+                            sb.append(line).append("\n");
+                        }
+                        br.close();
+
+                        JSONArray jsonArray = new JSONArray(sb.toString());
+
+                        if (kategorija == null) {
+                            dbHelper.deleteAllEvents();
+                        } else {
+                            dbHelper.deleteEventsByCategory(kategorija);
+                        }
+                        for (int i = 0; i < jsonArray.length(); i++) {
+                            JSONObject obj = jsonArray.getJSONObject(i);
+
+                            final String serverEventId = obj.optString("_id", "");
+                            String name = obj.optString("name", "Nepoznat događaj");
+                            String description = obj.optString("description", "");
+                            String location = obj.optString("location", "Nepoznata lokacija");
+                            String eventTime = obj.optString("eventTime", "");
+                            String categoryName = obj.optString("category", "");
+
+                            int promoted = 0;
+                            if (obj.has("promoted")) {
+                                promoted = obj.getBoolean("promoted") ? 1 : 0;
+                            }
+
+                            int capacity = 0;
+                            if (obj.has("capacity")) {
+                                capacity = obj.getInt("capacity");
+                            }
+                            int numberOfAttendees = 0;
+                            if (obj.has("numberOfAttendees"))
+                            {
+                                numberOfAttendees = obj.getInt("numberOfAttendees");
+                            }
+                            double averageRating = 0;
+                            if (obj.has("averageRating"))
+                            {
+                                averageRating = obj.getDouble("averageRating");
+                            }
+                            int numberOfRatings = 0;
+                            if (obj.has("numberOfRatings"))
+                            {
+                                numberOfRatings = obj.getInt("numberOfRatings");
+                            }
+
+
+                            dbHelper.insertOrUpdateEvent(serverEventId, name, description, location, eventTime, categoryName, promoted, capacity, numberOfAttendees, averageRating, numberOfRatings);
+                        }
+
+                        if (getActivity() != null) {
+                            getActivity().runOnUiThread(new Runnable() {
+                                @Override
+                                public void run() {
+                                    if (kategorija == null) {
+                                        adapter.setEvents(dbHelper.getSortedEvents());
+                                    } else {
+                                        adapter.setEvents(dbHelper.getSortedEventsByCategory(kategorija));
+                                    }
+                                }
+                            });
+                        }
+                    } else {
+                        prikaziGreskuNaGlavnojNiti(getString(R.string.serverStatus) + responseCode);
+                    }
+                } catch (Exception e) {
+                    e.printStackTrace();
+                    prikaziGreskuNaGlavnojNiti(e.getMessage());
+                } finally {
+                    if (urlConnection != null) {
+                        urlConnection.disconnect();
+                    }
                 }
             }
-        }*/
+        });
+        networkThread.start();
+    }
 
-
-        private void osveziDogadjajeSaServera(final String kategorija) {
-            Thread networkThread = new Thread(new Runnable() {
+    private void prikaziGreskuNaGlavnojNiti(final String detaljiGreške) {
+        if (getActivity() != null) {
+            getActivity().runOnUiThread(new Runnable() {
                 @Override
                 public void run() {
-                    HttpURLConnection urlConnection = null;
-                    try {
-                        String urlString = SERVER_URL_BASE + "/events";
-                        if (kategorija != null) {
-                            urlString += "/" + java.net.URLEncoder.encode(kategorija, "UTF-8").replaceAll("\\+", "%20");
-                        }
-
-                        URL url = new URL(urlString);
-                        urlConnection = (HttpURLConnection) url.openConnection();
-                        urlConnection.setRequestMethod("GET");
-                        urlConnection.setRequestProperty("Accept", "application/json");
-
-                        int responseCode = urlConnection.getResponseCode();
-
-                        if (responseCode == HttpURLConnection.HTTP_OK) { // 200 OK
-                            BufferedReader br = new BufferedReader(new InputStreamReader(urlConnection.getInputStream()));
-                            StringBuilder sb = new StringBuilder();
-                            String line;
-                            while ((line = br.readLine()) != null) {
-                                sb.append(line).append("\n");
-                            }
-                            br.close();
-
-                            JSONArray jsonArray = new JSONArray(sb.toString());
-
-
-                            if (kategorija == null) {
-                                dbHelper.deleteAllEvents();
-                            } else {
-                                dbHelper.deleteEventsByCategory(kategorija);
-                            }
-                            for (int i = 0; i < jsonArray.length(); i++) {
-                                JSONObject obj = jsonArray.getJSONObject(i);
-
-                                String name = obj.optString("name", "Nepoznat događaj");
-                                String description = obj.optString("description", "");
-                                String location = obj.optString("location", "Nepoznata lokacija");
-                                String eventTime = obj.optString("eventTime", "");
-                                String categoryName = obj.optString("category", "");
-
-
-                                int promoted = 0;
-                                if (obj.has("promoted")) {
-                                    promoted = obj.getBoolean("promoted") ? 1 : 0;
-                                }
-
-                                int capacity = 0;
-                                if (obj.has("capacity")) {
-                                    capacity = obj.getInt("capacity");
-                                }
-
-                                dbHelper.insertEvent(name, description, location, eventTime, categoryName, promoted, capacity);
-                            }
-
-
-                            if (getActivity() != null) {
-                                getActivity().runOnUiThread(new Runnable() {
-                                    @Override
-                                    public void run() {
-                                        if (kategorija == null) {
-                                            adapter.setEvents(dbHelper.getSortedEvents());
-                                        } else {
-                                            adapter.setEvents(dbHelper.getSortedEventsByCategory(kategorija));
-                                        }
-                                    }
-                                });
-                            }
-                        } else {
-                            prikaziGreskuNaGlavnojNiti(getString(R.string.serverStatus) + responseCode);
-                        }
-                    } catch (Exception e) {
-                        e.printStackTrace();
-                        prikaziGreskuNaGlavnojNiti(e.getMessage());
-                    } finally {
-                        if (urlConnection != null) {
-                            urlConnection.disconnect();
-                        }
+                    if (detaljiGreške != null) {
+                        Toast.makeText(getContext(), getString(R.string.greska) + detaljiGreške, Toast.LENGTH_LONG).show();
+                    } else {
+                        Toast.makeText(getContext(), getString(R.string.greskaOsvezavanjeServer), Toast.LENGTH_SHORT).show();
                     }
                 }
             });
-            networkThread.start();
         }
-
-        private void prikaziGreskuNaGlavnojNiti(final String detaljiGreške) {
-            if (getActivity() != null) {
-                getActivity().runOnUiThread(new Runnable() {
-                    @Override
-                    public void run() {
-                        if (detaljiGreške != null) {
-                            Toast.makeText(getContext(), getString(R.string.greska) + detaljiGreške, Toast.LENGTH_LONG).show();
-                        } else {
-                            Toast.makeText(getContext(), getString(R.string.greskaOsvezavanjeServer), Toast.LENGTH_SHORT).show();
-                        }
-                    }
-                });
-            }
-        }
-
     }
+}

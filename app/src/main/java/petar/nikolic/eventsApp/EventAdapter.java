@@ -88,7 +88,6 @@ public class EventAdapter extends BaseAdapter {
             holder.tvCapacity.setVisibility(View.VISIBLE);
 
             int freeSpots = event.getCapacity() - event.getAttendingCount();
-            //String text = "Slobodnih mesta: " + freeSpots + "/" + event.getCapacity();
             String text = context.getString(R.string.slobodnihMesta, freeSpots, event.getCapacity());
             holder.tvCapacity.setText(text);
 
@@ -98,15 +97,6 @@ public class EventAdapter extends BaseAdapter {
             holder.tvCapacity.setVisibility(View.GONE);
             holder.mainContainer.setBackgroundColor(Color.TRANSPARENT);
         }
-
-
-        convertView.setOnClickListener(v -> {
-            android.content.Intent intent = new android.content.Intent(context, EventDetailsActivity.class);
-            intent.putExtra("eventId", event.getId());
-            intent.putExtra("userId", userId);
-            context.startActivity(intent);
-        });
-
         return convertView;
     }
 

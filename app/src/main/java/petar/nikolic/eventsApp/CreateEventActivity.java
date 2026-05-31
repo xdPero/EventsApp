@@ -64,7 +64,26 @@ public class CreateEventActivity extends AppCompatActivity {
             String opis = etOpis.getText().toString().trim();
             String lokacija = etLokacija.getText().toString().trim();
             String datum = etDatum.getText().toString().trim();
-            String kategorija = spinner.getSelectedItem().toString();
+
+
+            String selektovanaKategorija = spinner.getSelectedItem().toString().trim();
+            String kategorija = selektovanaKategorija;
+
+            if (selektovanaKategorija.equalsIgnoreCase("Stand-up & Theater") ||
+                    selektovanaKategorija.equalsIgnoreCase("Stand-up And Theater") ||
+                    selektovanaKategorija.contains("Stand-Up")) {
+                kategorija = "Stand-Up & Theater";
+            } else if (selektovanaKategorija.equalsIgnoreCase("Concert") || selektovanaKategorija.equalsIgnoreCase("Koncert")) {
+                kategorija = "Concert";
+            } else if (selektovanaKategorija.equalsIgnoreCase("Festival")) {
+                kategorija = "Festival";
+            } else if (selektovanaKategorija.equalsIgnoreCase("Party") || selektovanaKategorija.equalsIgnoreCase("Žurka")) {
+                kategorija = "Party";
+            } else if (selektovanaKategorija.equalsIgnoreCase("Sport")) {
+                kategorija = "Sport";
+            } else if (selektovanaKategorija.equalsIgnoreCase("Exhibition") || selektovanaKategorija.equalsIgnoreCase("Izložba")) {
+                kategorija = "Exhibition";
+            }
 
             if (naziv.isEmpty() || lokacija.isEmpty() || datum.isEmpty()) {
                 Toast.makeText(this, getString(R.string.popuniteSva), Toast.LENGTH_SHORT).show();
@@ -83,7 +102,7 @@ public class CreateEventActivity extends AppCompatActivity {
             }
 
             int promoted = cbPromoted.isChecked() ? 1 : 0;
-
+            final String konacnaKategorija = kategorija;
 
             if (cbPromoted.isChecked()) {
                 String kapString = etKapacitet.getText().toString().trim();
@@ -115,7 +134,7 @@ public class CreateEventActivity extends AppCompatActivity {
                         jsonObject.put("description", opis);
                         jsonObject.put("location", lokacija);
                         jsonObject.put("eventTime", datum);
-                        jsonObject.put("category", kategorija);
+                        jsonObject.put("category", konacnaKategorija);
                         jsonObject.put("promoted", cbPromoted.isChecked());
                         jsonObject.put("capacity", kapacitet);
 
@@ -137,8 +156,10 @@ public class CreateEventActivity extends AppCompatActivity {
                             JSONObject responseJson = new JSONObject(sb.toString());
                             final String serverEventId = responseJson.getString("_id");
                             int promotedInt = cbPromoted.isChecked() ? 1 : 0;
-                            final boolean isInserted = dbHelper.insertEvent(naziv, opis, lokacija, datum,
-                                    kategorija, promotedInt, kapacitet);
+
+                            // UPISUJEMO U LOKALNU BAZU SA SERVER_ID I POPRAVLJENOM KATEGORIJOM
+                            final boolean isInserted = dbHelper.insertOrUpdateEvent(serverEventId, naziv, opis, lokacija, datum,
+                                    konacnaKategorija, promotedInt, kapacitet, 0, 0.0, 0);
 
                             runOnUiThread(new Runnable() {
                                 @Override
@@ -168,7 +189,7 @@ public class CreateEventActivity extends AppCompatActivity {
                         runOnUiThread(new Runnable(){
                             @Override
                             public void run() {
-                             Toast.makeText(CreateEventActivity.this, getString(R.string.serverOdbioKreiranje), Toast.LENGTH_SHORT).show();
+                                Toast.makeText(CreateEventActivity.this, getString(R.string.serverOdbioKreiranje), Toast.LENGTH_SHORT).show();
                             }
                         });
                     } finally{
@@ -187,7 +208,7 @@ public class CreateEventActivity extends AppCompatActivity {
         if (category == null) {
             return R.drawable.party;
         }
-        if (category.equals("Stand-up & Theater")) {
+        if (category.toLowerCase().contains("stand-up") || category.toLowerCase().contains("theater")) {
             return R.drawable.standup_theater;
         } else if (category.equals("Concert")) {
             return R.drawable.concert;

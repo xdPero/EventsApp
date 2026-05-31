@@ -2,16 +2,13 @@ package petar.nikolic.eventsApp;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
-
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
-import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
-public class EventsActivity extends AppCompatActivity
-{
+public class EventsActivity extends AppCompatActivity {
     String username;
     String email;
     String userId;
@@ -22,71 +19,75 @@ public class EventsActivity extends AppCompatActivity
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_events);
         TextView welcomeUserText = findViewById(R.id.loggedUser);
-
-        username = getIntent().getStringExtra("username");
-        email = getIntent().getStringExtra("email");
-        userId = getIntent().getStringExtra("userId");
-        isAdmin = getIntent().getBooleanExtra("isAdmin", false);
-
-        welcomeUserText.setText(username);
-
-
+        Bundle out = new Bundle();
         EventsFragment fragment = new EventsFragment();
-        Bundle args = new Bundle();
-        args.putBoolean("isAdmin", isAdmin);
-        fragment.setArguments(args);
 
-        getSupportFragmentManager().beginTransaction().replace(R.id.kontejnerFragmenata, fragment).commit();
-    }
-
-    public void eventsButtonClick(View v)
-    {
-        Fragment fragment = getSupportFragmentManager().findFragmentById(R.id.kontejnerFragmenata);
-
-        if (fragment != null) {
-            getSupportFragmentManager().beginTransaction().remove(fragment).commit();
+        Bundle primljeniBundle = getIntent().getExtras();
+        if (primljeniBundle != null) {
+            username = primljeniBundle.getString("username");
+            email = primljeniBundle.getString("email");
+            userId = primljeniBundle.getString("userId");
+            isAdmin = primljeniBundle.getBoolean("isAdmin", false);
         }
 
+        out.putString("userId", userId);
+        out.putString("username", username);
+        out.putString("email", email);
+        out.putBoolean("isAdmin", isAdmin);
+        welcomeUserText.setText(username);
+        fragment.setArguments(out);
+        getSupportFragmentManager().beginTransaction().replace(R.id.kontejnerFragmenata, fragment).commit();
 
+    }
+
+    public void eventsButtonClick(View v) {
         EventsFragment eventsFrag = new EventsFragment();
         Bundle args = new Bundle();
         args.putBoolean("isAdmin", isAdmin);
+        args.putString("userId", userId);
+        args.putString("username", username);
         eventsFrag.setArguments(args);
-
         getSupportFragmentManager().beginTransaction().replace(R.id.kontejnerFragmenata, eventsFrag).commit();
     }
 
     public void myEventsPritisnut(View v) {
         MyEvents fragment = new MyEvents();
-        getSupportFragmentManager().beginTransaction()
-                .replace(R.id.kontejnerFragmenata, fragment)
-                .addToBackStack(null)
-                .commit();
+        Bundle args = new Bundle();
+        args.putString("userId", userId);
+        args.putString("username", username);
+        fragment.setArguments(args);
+        getSupportFragmentManager().beginTransaction().replace(R.id.kontejnerFragmenata, fragment).addToBackStack(null).commit();
     }
 
-    public void interestedEventsClick(View v)
-    {
+    public void interestedEventsClick(View v) {
         Intent intent = new Intent(EventsActivity.this, InterestedEventsActivity.class);
-        intent.putExtra("userId", userId);
+        Bundle bundle = new Bundle();
+        bundle.putString("userId", userId);
+        bundle.putString("username", username);
+        intent.putExtras(bundle);
         startActivity(intent);
     }
 
-    public void attendingEventsClick(View v)
-    {
+    public void attendingEventsClick(View v) {
         Intent intent = new Intent(EventsActivity.this, AttendingEventsActivity.class);
-        intent.putExtra("userId", userId);
+        Bundle bundle = new Bundle();
+        bundle.putString("userId", userId);
+        bundle.putString("username", username);
+        intent.putExtras(bundle);
         startActivity(intent);
     }
 
-    public void myProfileClick(View v)
-    {
+    public void myProfileClick(View v) {
         Intent intent = new Intent(EventsActivity.this, ProfileActivity.class);
-        intent.putExtra("username", username);
-        intent.putExtra("userId", userId);
-        intent.putExtra("email", email);
+        Bundle bundle = new Bundle();
+        bundle.putString("username", username);
+        bundle.putString("userId", userId);
+        bundle.putString("email", email);
+        intent.putExtras(bundle);
         startActivity(intent);
     }
 
+    @Override
     public void onBackPressed() {
         Toast.makeText(this, getString(R.string.vecPrijavljeniActivity), Toast.LENGTH_SHORT).show();
     }

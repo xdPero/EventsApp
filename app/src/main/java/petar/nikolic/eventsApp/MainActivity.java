@@ -82,7 +82,7 @@ public class MainActivity extends AppCompatActivity {
                     urlConnection.setDoOutput(true);
                     urlConnection.setDoInput(true);
 
-                    // Pakovanje JSON tela zahteva
+
                     JSONObject jsonObject = new JSONObject();
                     jsonObject.put("username", username);
                     jsonObject.put("password", password);
@@ -93,7 +93,7 @@ public class MainActivity extends AppCompatActivity {
 
                     int responseCode = urlConnection.getResponseCode();
 
-                    if (responseCode == HttpURLConnection.HTTP_OK) { // 200 OK [cite: 104]
+                    if (responseCode == HttpURLConnection.HTTP_OK) {
                         BufferedReader br = new BufferedReader(new InputStreamReader(urlConnection.getInputStream()));
                         StringBuilder sb = new StringBuilder();
                         String line;
@@ -106,6 +106,10 @@ public class MainActivity extends AppCompatActivity {
                         final String serverUserId = responseJson.getString("_id");
                         final String email = responseJson.getString("email");
                         final boolean serverIsAdmin = responseJson.getBoolean("isAdmin");
+
+                        android.util.Log.e("MOJ_LOG_LOGIN", "--- USPEŠAN LOGIN NA SERVERU ---");
+                        android.util.Log.e("MOJ_LOG_LOGIN", "Dobijeni serverUserId: " + serverUserId);
+                        android.util.Log.e("MOJ_LOG_LOGIN", "Korisnik: " + username + " | Admin: " + serverIsAdmin);
 
                         runOnUiThread(new Runnable() {
                             @Override
@@ -170,7 +174,6 @@ public class MainActivity extends AppCompatActivity {
                     URL url = new URL(SERVER_URL_BASE + "/users");
                     urlConnection = (HttpURLConnection) url.openConnection();
 
-
                     urlConnection.setRequestMethod("POST");
                     urlConnection.setRequestProperty("Content-Type", "application/json;charset=UTF-8");
                     urlConnection.setRequestProperty("Accept", "application/json");
@@ -184,7 +187,6 @@ public class MainActivity extends AppCompatActivity {
                     jsonObject.put("email", email);
                     jsonObject.put("isAdmin", isAdmin);
 
-
                     DataOutputStream os = new DataOutputStream(urlConnection.getOutputStream());
                     os.writeBytes(jsonObject.toString());
                     os.flush();
@@ -192,8 +194,7 @@ public class MainActivity extends AppCompatActivity {
 
                     int responseCode = urlConnection.getResponseCode();
 
-
-                    if (responseCode == HttpURLConnection.HTTP_OK) {
+                    if (responseCode == HttpURLConnection.HTTP_OK || responseCode == HttpURLConnection.HTTP_CREATED) {
                         BufferedReader br = new BufferedReader(new InputStreamReader(urlConnection.getInputStream()));
                         StringBuilder sb = new StringBuilder();
                         String line;
@@ -207,24 +208,25 @@ public class MainActivity extends AppCompatActivity {
                         final String serverUserId = responseJson.getString("_id");
                         final boolean serverIsAdmin = responseJson.getBoolean("isAdmin");
 
-
                         runOnUiThread(new Runnable() {
                             @Override
                             public void run() {
-                                boolean registerConfirm = dbHelper.registerUser(username, email, password);
+                                boolean registerConfirm = dbHelper.registerUser(serverUserId, username, email, password, isAdmin);
+
                                 if (!registerConfirm) {
-                                    Toast.makeText(MainActivity.this, getString(R.string.neuspesnaRegistracija), Toast.LENGTH_SHORT).show();
-                                } else {
-                                    Intent intent = new Intent(MainActivity.this, EventsActivity.class);
-                                    Bundle bundle = new Bundle();
-                                    bundle.putString("userId", serverUserId);
-                                    bundle.putString("username", username);
-                                    bundle.putString("email", email);
-                                    bundle.putBoolean("isAdmin", serverIsAdmin);
-                                    intent.putExtras(bundle);
-                                    startActivity(intent);
-                                    finish();
+                                    Toast.makeText(MainActivity.this, "Greška: Korisnik kreiran na serveru, ali lokalna baza odbija upis!", Toast.LENGTH_LONG).show();
+                                    return;
                                 }
+
+                                Intent intent = new Intent(MainActivity.this, EventsActivity.class);
+                                Bundle bundle = new Bundle();
+                                bundle.putString("userId", serverUserId);
+                                bundle.putString("username", username);
+                                bundle.putString("email", email);
+                                bundle.putBoolean("isAdmin", serverIsAdmin);
+                                intent.putExtras(bundle);
+                                startActivity(intent);
+                                finish();
                             }
                         });
                     } else {

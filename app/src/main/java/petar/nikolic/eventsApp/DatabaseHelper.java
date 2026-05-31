@@ -12,7 +12,7 @@ import java.util.List;
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "EventsApp.db";
-    private static final int DATABASE_VERSION = 1;
+    private static final int DATABASE_VERSION = 6;
 
     // users tabela
     public static final String TABLE_USERS = "users";
@@ -20,10 +20,13 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     public static final String COL_USER_USERNAME = "username";
     public static final String COL_USER_EMAIL = "email";
     public static final String COL_USER_PASSWORD = "lozinka";
+    public static final String COL_SERVER_ID = "serverId";
+    public static final String COL_IS_ADMIN = "isAdmin";
 
     // events tabela
     public static final String TABLE_EVENTS = "events";
     public static final String COL_EVENT_ID = "id";
+    public static final String COL_EVENT_SERVER_ID = "server_id";
     public static final String COL_EVENT_NAME = "naziv";
     public static final String COL_EVENT_DESCRIPTION = "opis";
     public static final String COL_EVENT_LOCATION = "lokacija";
@@ -55,18 +58,22 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     @Override
     public void onCreate(SQLiteDatabase sqLiteDatabase) {
-        //users tabela
+        // users tabela
         String CREATE_USERS_TABLE = "CREATE TABLE " + TABLE_USERS + " ("
                 + COL_USER_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + COL_SERVER_ID + " TEXT UNIQUE, "
                 + COL_USER_USERNAME + " TEXT UNIQUE NOT NULL, "
                 + COL_USER_EMAIL + " TEXT UNIQUE NOT NULL, "
-                + COL_USER_PASSWORD + " TEXT NOT NULL"
+                + COL_USER_PASSWORD + " TEXT NOT NULL, "
+                + COL_IS_ADMIN + " INTEGER DEFAULT 0 CHECK(" + COL_IS_ADMIN + " IN (0,1))"
                 + ");";
         sqLiteDatabase.execSQL(CREATE_USERS_TABLE);
 
-    //events tabela
+        // events tabela
+        // events tabela - ČISTA I BEZ BLOKADA ZA UPIS
         String CREATE_EVENTS_TABLE = "CREATE TABLE " + TABLE_EVENTS + " ("
                 + COL_EVENT_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + COL_EVENT_SERVER_ID + " TEXT UNIQUE, "
                 + COL_EVENT_NAME + " TEXT NOT NULL, "
                 + COL_EVENT_DESCRIPTION + " TEXT, "
                 + COL_EVENT_LOCATION + " TEXT NOT NULL, "
@@ -76,18 +83,11 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 + COL_EVENT_CAPACITY + " INTEGER DEFAULT 0, "
                 + COL_EVENT_ATTENDEES + " INTEGER DEFAULT 0, "
                 + COL_EVENT_AVG_RATING + " REAL DEFAULT 0, "
-                + COL_EVENT_RATINGS_COUNT + " INTEGER DEFAULT 0, "
-                + "CHECK (" + COL_EVENT_PROMOTED + " IN (0, 1)), "
-                + "CHECK (" + COL_EVENT_CAPACITY + " >= 0), "
-                + "CHECK (" + COL_EVENT_ATTENDEES + " >= 0), "
-                + "CHECK (" + COL_EVENT_AVG_RATING + " BETWEEN 0 AND 5), "
-                + "CHECK (" + COL_EVENT_RATINGS_COUNT + " >= 0), "
-                + "CHECK (" + COL_EVENT_PROMOTED + " = 0 OR " + COL_EVENT_CAPACITY + " > 0), "
-                + "CHECK (" + COL_EVENT_PROMOTED + " = 0 OR " + COL_EVENT_ATTENDEES + " <= " + COL_EVENT_CAPACITY + ")"
+                + COL_EVENT_RATINGS_COUNT + " INTEGER DEFAULT 0"
                 + ");";
         sqLiteDatabase.execSQL(CREATE_EVENTS_TABLE);
 
-        //attendance tabela
+        // attendance tabela
         String CREATE_ATTENDANCE_TABLE = "CREATE TABLE " + TABLE_ATTENDANCE + " ("
                 + COL_ATT_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
                 + COL_ATT_USER_ID + " INTEGER NOT NULL, "
@@ -100,7 +100,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 + ");";
         sqLiteDatabase.execSQL(CREATE_ATTENDANCE_TABLE);
 
-        //ratings tabela
+        // ratings tabela
         String CREATE_RATINGS_TABLE = "CREATE TABLE " + TABLE_RATINGS + " ("
                 + COL_RATING_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
                 + COL_RATING_USER_ID + " INTEGER NOT NULL, "
@@ -112,6 +112,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 + "UNIQUE(" + COL_RATING_USER_ID + ", " + COL_RATING_EVENT_ID + ")"
                 + ");";
         sqLiteDatabase.execSQL(CREATE_RATINGS_TABLE);
+
         insertInitialEvents(sqLiteDatabase);
     }
 
@@ -130,46 +131,45 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         onCreate(sqLiteDatabase);
     }
 
-    public Cursor loginUser(String username, String password)
-    {
+    public Cursor loginUser(String username, String password) {
         SQLiteDatabase db = this.getReadableDatabase();
         String query = "SELECT " + COL_USER_ID + ", " + COL_USER_PASSWORD + " FROM " + TABLE_USERS
                 + " WHERE " + COL_USER_USERNAME + " = ?";
 
         Cursor cursor = db.rawQuery(query, new String[]{username});
 
-        if (cursor != null && cursor.moveToFirst())
-        {
+        if (cursor != null && cursor.moveToFirst()) {
             int passIndex = cursor.getColumnIndexOrThrow(COL_USER_PASSWORD);
             String hashedPassword = cursor.getString(passIndex);
 
-            if (PasswordHasher.verifyPassword(password, hashedPassword))
-            {
+            if (PasswordHasher.verifyPassword(password, hashedPassword)) {
                 return cursor;
             }
         }
-        if (cursor!=null) cursor.close();
+        if (cursor != null) cursor.close();
         return null;
     }
-    public boolean updatePassword(int userId, String newPassword)
-    {
+
+    public boolean updatePassword(int userId, String newPassword) {
         SQLiteDatabase db = this.getWritableDatabase();
         String newHashedPassword = PasswordHasher.hashPassword(newPassword);
         ContentValues cv = new ContentValues();
         cv.put(COL_USER_PASSWORD, newHashedPassword);
         int rows = db.update(TABLE_USERS, cv, COL_USER_ID + " = ?", new String[]{String.valueOf(userId)});
-        return rows>0;
+        return rows > 0;
     }
-    public boolean registerUser(String username, String email, String password)
-    {
+
+    public boolean registerUser(String serverId, String username, String email, String password, boolean isAdmin) {
         SQLiteDatabase db = this.getWritableDatabase();
         String hashedPass = PasswordHasher.hashPassword(password);
         ContentValues cv = new ContentValues();
 
+        cv.put(COL_SERVER_ID, serverId);
         cv.put(COL_USER_USERNAME, username);
         cv.put(COL_USER_EMAIL, email);
         cv.put(COL_USER_PASSWORD, hashedPass);
-        long rezultat = db.insert(TABLE_USERS, null,cv);
+        cv.put(COL_IS_ADMIN, isAdmin?1:0);
+        long rezultat = db.insert(TABLE_USERS, null, cv);
         return rezultat != -1;
     }
 
@@ -179,12 +179,15 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         Cursor cursor = db.rawQuery(query, new String[]{username});
 
         int id = -1;
-        if (cursor != null && cursor.moveToFirst()) {
-            id = cursor.getInt(cursor.getColumnIndexOrThrow(COL_USER_ID));
+        if (cursor != null) {
+            if (cursor.moveToFirst()) {
+                id = cursor.getInt(cursor.getColumnIndexOrThrow(COL_USER_ID));
+            }
             cursor.close();
         }
         return id;
     }
+
     public Event getEventById(int eventId) {
         SQLiteDatabase db = this.getReadableDatabase();
         String query = "SELECT * FROM " + TABLE_EVENTS + " WHERE " + COL_EVENT_ID + " = ?";
@@ -197,8 +200,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         }
         return event;
     }
-
-
 
     public String getEmailByUsername(String username) {
         SQLiteDatabase db = this.getReadableDatabase();
@@ -217,39 +218,36 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     private void insertInitialEvents(SQLiteDatabase db) {
         String[][] initialEvents = {
-
                 {"Fontana Bajić", "Tradicionalna studentska žurka", "Studentski dom Bajić", "29.05.2026 21:00", "Party", "0", "0"},
                 {"Brucošijada na Sajmu", "Doček nove generacije studenata", "Novosadski Sajam", "15.03.2026 22:00", "Party", "1", "1500"},
                 {"Klub 20/44", "Letnja žurka na splavu", "Savski kej, Beograd", "22.06.2026 23:30", "Party", "0", "0"},
-
 
                 {"EXIT Festival", "Nezaboravan provod na tvrđavi", "Petrovaradinska tvrđava", "10.07.2026 19:00", "Festival", "1", "20000"},
                 {"Belgrade Beer Fest", "Festival piva i rok muzike", "Ušće, Beograd", "15.04.2026 18:00", "Festival", "0", "10000"},
                 {"Lovefest", "Muzički vikend u Vrnjačkoj Banji", "Vrnjačka Banja", "06.08.2026 20:00", "Festival", "0", "0"},
 
-
-                {"Godišnje Fore", "Veče stand-up komedije", "Pozorište mladih", "05.11.2026 20:00", "Stand-Up and Theater", "0", "200"},
-                {"Gospođa Ministarka", "Predstava po delu Branislava Nušića", "Srpsko narodno pozorište", "18.06.2026 19:30", "Stand-Up and Theater", "1", "500"},
-                {"Pub Kviz: Opšte Znanje", "Skupi ekipu i pokaži znanje", "Beer Garden", "12.06.2026 20:00", "Stand-Up and Theater", "0", "0"},
-
+                {"Godišnje Fore", "Veče stand-up komedije", "Pozorište mladih", "05.11.2026 20:00", "Stand-Up & Theater", "0", "200"},
+                {"Gospođa Ministarka", "Predstava po delu Branislava Nušića", "Srpsko narodno pozorište", "18.06.2026 19:30", "Stand-Up & Theater", "1", "500"},
+                {"Pub Kviz: Opšte Znanje", "Skupi ekipu i pokaži znanje", "Beer Garden", "12.06.2026 20:00", "Stand-Up & Theater", "0", "0"},
 
                 {"Koncert Partibrejkersa", "Čist rock and roll spektakl", "Dom Omladine", "05.06.2026 21:00", "Concert", "1", "1200"},
                 {"Akustično Veče", "Svirka uživo u laganom ritmu", "Gradska Pivnica", "15.05.2026 20:30", "Concert", "0", "0"},
                 {"Simfonijski Orkestar", "Izvođenje klasičnih remek-dela", "Sinagoga", "14.06.2026 19:00", "Concert", "0", "300"},
 
-
                 {"Beogradski Sajam Knjiga", "Međunarodni sajam knjiga", "Beogradski Sajam", "25.10.2026 10:00", "Exhibition", "0", "0"},
                 {"Izložba: Teslin Svet", "Interaktivna postavka o Nikoli Tesli", "Muzej Nikole Tesle", "15.06.2026 11:00", "Exhibition", "1", "150"},
                 {"Noć Muzeja", "Besplatan ulaz uz studentski indeks", "Razne lokacije", "16.05.2026 17:00", "Exhibition", "0", "0"},
-
 
                 {"Veciti Derbi: Partizan vs CZV", "Najveca utakmica srpskog fudbala", "Stadion JNA", "25.05.2026 19:00", "Sport", "1", "50000"},
                 {"Basket 3x3: Studentski Dom", "Turnir u krugu doma Studenjak", "Studentski Dom", "18.05.2026 16:00", "Sport", "0", "0"},
                 {"Turnir u malom fudbalu", "Humanitarni studentski turnir", "Djačko Igralište", "02.06.2026 17:30", "Sport", "0", "0"}
         };
 
+        int lokalniIdBrojac = 1;
         for (String[] event : initialEvents) {
             ContentValues cv = new ContentValues();
+            // POPRAVKA: Dodeljujemo jedinstven privremeni mrežni ID da UNIQUE provera u bazi ne pravi problem
+            cv.put(COL_EVENT_SERVER_ID, "local_init_id_" + lokalniIdBrojac++);
             cv.put(COL_EVENT_NAME, event[0]);
             cv.put(COL_EVENT_DESCRIPTION, event[1]);
             cv.put(COL_EVENT_LOCATION, event[2]);
@@ -257,7 +255,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             cv.put(COL_EVENT_CATEGORY, event[4]);
             cv.put(COL_EVENT_PROMOTED, Integer.parseInt(event[5]));
             cv.put(COL_EVENT_CAPACITY, Integer.parseInt(event[6]));
-
             cv.put(COL_EVENT_ATTENDEES, 0);
             cv.put(COL_EVENT_AVG_RATING, 0.0);
             cv.put(COL_EVENT_RATINGS_COUNT, 0);
@@ -288,7 +285,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             imageRes = R.drawable.concert;
         } else if (kategorija.equalsIgnoreCase("Exhibition")) {
             imageRes = R.drawable.exhibition;
-        } else if (kategorija.equalsIgnoreCase("Stand-Up and Theater") || kategorija.equalsIgnoreCase("Stand-Up And Theater") || kategorija.equalsIgnoreCase("Stand-Up & Theater")) {
+        } else if (kategorija.toLowerCase().contains("stand-up") || kategorija.toLowerCase().contains("theater")) {
             imageRes = R.drawable.standup_theater;
         } else if (kategorija.equalsIgnoreCase("Sport")) {
             imageRes = R.drawable.sport;
@@ -298,24 +295,17 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 isPromoted, kapacitet, brojPrisutnih, prosecnaOcena, brojOcena);
     }
 
-
-
-    public List<Event> getSortedEvents()
-    {
+    public List<Event> getSortedEvents() {
         List<Event> list = new ArrayList<>();
         SQLiteDatabase db = this.getReadableDatabase();
         String query = "SELECT * FROM " + TABLE_EVENTS + " ORDER BY " + COL_EVENT_PROMOTED + " DESC";
         Cursor cursor = db.rawQuery(query, null);
 
-        if (cursor != null && cursor.moveToFirst())
-        {
-            do
-            {
+        if (cursor != null && cursor.moveToFirst()) {
+            do {
                 list.add(createEventFromCursor(cursor));
-
-            }  while(cursor.moveToNext());
+            } while (cursor.moveToNext());
             cursor.close();
-
         }
         return list;
     }
@@ -335,12 +325,11 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return list;
     }
 
-
     public List<Event> getInterestedEventsForUser(int userId) {
-        List<Event> list = new java.util.ArrayList<>();
+        List<Event> list = new ArrayList<>();
         SQLiteDatabase db = this.getReadableDatabase();
 
-        String query = "SELECT e.* FROM  " + TABLE_EVENTS + " e " +
+        String query = "SELECT e.* FROM " + TABLE_EVENTS + " e " +
                 "INNER JOIN " + TABLE_ATTENDANCE + " a ON e." + COL_EVENT_ID + " = a." + COL_ATT_EVENT_ID +
                 " WHERE a." + COL_ATT_USER_ID + " = ? AND a." + COL_ATT_PRESENCE + " = 'ZAINTERESOVAN'" +
                 " ORDER BY e." + COL_EVENT_PROMOTED + " DESC";
@@ -356,7 +345,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     }
 
     public List<Event> getAttendingEventsForUser(int userId) {
-        List<Event> list = new java.util.ArrayList<>();
+        List<Event> list = new ArrayList<>();
         SQLiteDatabase db = this.getReadableDatabase();
 
         String query = "SELECT e.* FROM " + TABLE_EVENTS + " e " +
@@ -372,8 +361,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         }
         return list;
     }
-
-
 
     public String getUserAttendanceStatus(int userId, int eventId) {
         SQLiteDatabase db = this.getReadableDatabase();
@@ -393,7 +380,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         SQLiteDatabase db = this.getWritableDatabase();
         String trenutniStatus = getUserAttendanceStatus(userId, eventId);
 
-
         if (trenutniStatus == null) {
             ContentValues cv = new ContentValues();
             cv.put(COL_ATT_USER_ID, userId);
@@ -409,14 +395,12 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         SQLiteDatabase db = this.getWritableDatabase();
         String trenutniStatus = getUserAttendanceStatus(userId, eventId);
 
-
         if ("PRISUSTVUJE".equals(trenutniStatus)) {
             return "ALREADY_ATTENDING";
         }
         if (isPromoted && (kapacitet - brojPrisutnih) <= 0) {
             return "NO_SPOTS";
         }
-
 
         db.beginTransaction();
         try {
@@ -425,13 +409,11 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             cv.put(COL_ATT_PRESENCE, "PRISUSTVUJE");
 
             if ("ZAINTERESOVAN".equals(trenutniStatus)) {
-
                 int rows = db.update(TABLE_ATTENDANCE, cv,
                         COL_ATT_USER_ID + " = ? AND " + COL_ATT_EVENT_ID + " = ?",
                         new String[]{String.valueOf(userId), String.valueOf(eventId)});
                 uspeh = rows > 0;
             } else {
-
                 cv.put(COL_ATT_USER_ID, userId);
                 cv.put(COL_ATT_EVENT_ID, eventId);
                 long rezultat = db.insert(TABLE_ATTENDANCE, null, cv);
@@ -454,12 +436,14 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return "ERROR";
     }
 
-
-    public boolean insertEvent(String naziv, String opis, String lokacija, String datumVreme,
-                               String kategorija, int promoted, int kapacitet) {
+    // POPRAVLJENO: Jedinstvena i blindirana metoda za upis mrežnih događaja sa server_id parametrom
+    public boolean insertOrUpdateEvent(String serverId, String naziv, String opis, String lokacija, String datumVreme,
+                                       String kategorija, int promoted, int kapacitet, int brojPrisutnih, double averageRating, int ratingCount) {
         SQLiteDatabase db = this.getWritableDatabase();
         ContentValues cv = new ContentValues();
+        long result = 0;
 
+        cv.put(COL_EVENT_SERVER_ID, serverId);
         cv.put(COL_EVENT_NAME, naziv);
         cv.put(COL_EVENT_DESCRIPTION, opis);
         cv.put(COL_EVENT_LOCATION, lokacija);
@@ -467,19 +451,22 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         cv.put(COL_EVENT_CATEGORY, kategorija);
         cv.put(COL_EVENT_PROMOTED, promoted);
         cv.put(COL_EVENT_CAPACITY, kapacitet);
-        cv.put(COL_EVENT_ATTENDEES, 0);
-        cv.put(COL_EVENT_AVG_RATING, 0.0);
-        cv.put(COL_EVENT_RATINGS_COUNT, 0);
+        cv.put(COL_EVENT_ATTENDEES, brojPrisutnih);
+        cv.put(COL_EVENT_AVG_RATING, averageRating);
+        cv.put(COL_EVENT_RATINGS_COUNT, ratingCount);
 
-        long result = db.insert(TABLE_EVENTS, null, cv);
+        int rows = db.update(TABLE_EVENTS, cv,  "server_id=?", new String[]{serverId});
+        // POPRAVKA: Ako server_id već postoji, zameni ga novim podacima (nema više UNIQUE greške)
+        if (rows == 0) {
+            result = db.insertWithOnConflict(TABLE_EVENTS, null, cv, SQLiteDatabase.CONFLICT_REPLACE);
+        }
+
         return result != -1;
+
     }
-
-
 
     public String insertRating(int userId, int eventId, int ratingValue) {
         SQLiteDatabase db = this.getWritableDatabase();
-
 
         String checkQuery = "SELECT 1 FROM " + TABLE_RATINGS + " WHERE " + COL_RATING_USER_ID + " = ? AND " + COL_RATING_EVENT_ID + " = ?";
         Cursor cursor = db.rawQuery(checkQuery, new String[]{String.valueOf(userId), String.valueOf(eventId)});
@@ -533,22 +520,75 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     public void deleteAllEvents() {
         SQLiteDatabase db = this.getWritableDatabase();
-
-        db.delete(TABLE_ATTENDANCE, null, null);
-        db.delete(TABLE_RATINGS, null, null);
-        db.delete(TABLE_EVENTS, null, null);
+        // VAŽNO: Ne brišemo attendance ni ratings — korisnikovi statusi moraju ostati!
+        // Brišemo samo događaje koji NEMAJU attendance ili ratings zapis (tj. "sirove" događaje)
+        db.execSQL("DELETE FROM " + TABLE_EVENTS +
+                " WHERE " + COL_EVENT_ID + " NOT IN (SELECT DISTINCT " + COL_ATT_EVENT_ID + " FROM " + TABLE_ATTENDANCE + ")" +
+                " AND " + COL_EVENT_ID + " NOT IN (SELECT DISTINCT " + COL_RATING_EVENT_ID + " FROM " + TABLE_RATINGS + ")");
     }
 
     public void deleteEventsByCategory(String category) {
         SQLiteDatabase db = this.getWritableDatabase();
         try {
             db.execSQL("PRAGMA foreign_keys = OFF;");
-
             db.delete(TABLE_EVENTS, COL_EVENT_CATEGORY + " = ?", new String[]{category});
             db.execSQL("PRAGMA foreign_keys = ON;");
         } catch (Exception e) {
             e.printStackTrace();
         }
+    }
+
+    public int getLocalEventIdByServerId(String serverId) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        String query = "SELECT " + COL_EVENT_ID + " FROM " + TABLE_EVENTS + " WHERE " + COL_EVENT_SERVER_ID + " = ?";
+        Cursor cursor = db.rawQuery(query, new String[]{serverId});
+        int id = -1;
+        if (cursor != null && cursor.moveToFirst()) {
+            id = cursor.getInt(0);
+            cursor.close();
+        }
+        return id;
+    }
+
+    public String getServerEventIdByLocalId(int localId) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        String query = "SELECT " + COL_EVENT_SERVER_ID + " FROM " + TABLE_EVENTS + " WHERE " + COL_EVENT_ID + " = ?";
+        Cursor cursor = db.rawQuery(query, new String[]{String.valueOf(localId)});
+        String serverId = null;
+        if (cursor != null && cursor.moveToFirst()) {
+            serverId = cursor.getString(0);
+            cursor.close();
+        }
+        return serverId;
+    }
+    public boolean saveOrUpdateUserFromServer(String serverId, String username, String email, String password, boolean isAdmin) {
+        SQLiteDatabase db = this.getWritableDatabase();
+
+        ContentValues cv = new ContentValues();
+        cv.put(COL_SERVER_ID, serverId);
+        cv.put(COL_USER_USERNAME, username);
+        cv.put(COL_USER_EMAIL, email);
+        cv.put(COL_USER_PASSWORD, PasswordHasher.hashPassword(password));
+        cv.put(COL_IS_ADMIN, isAdmin ? 1 : 0);
+
+        int rows = db.update(TABLE_USERS, cv, COL_USER_USERNAME + " = ?", new String[]{username});
+
+        if (rows == 0) {
+            long result = db.insert(TABLE_USERS, null, cv);
+            return result != -1;
+        }
+
+        return true;
+    }
+
+    public boolean updateCachedUserPassword(String username, String newPassword) {
+        SQLiteDatabase db = this.getWritableDatabase();
+
+        ContentValues cv = new ContentValues();
+        cv.put(COL_USER_PASSWORD, PasswordHasher.hashPassword(newPassword));
+
+        int rows = db.update(TABLE_USERS, cv, COL_USER_USERNAME + " = ?", new String[]{username});
+        return rows > 0;
     }
 
 

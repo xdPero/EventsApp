@@ -83,6 +83,8 @@
     <string name="greskaOsvezavanjeServer">Greška pri osvežavanju događaja sa servera!</string>
     <string name="serverStatus">Server vratio status: </string>
     <string name="greska">Greška: </string>
+    <string name="vecPrijavljeni">Već ste prijavljeni na ovaj događaj!</string>
+    <string name="vecZainteresovan">Već ste označili interesovanje za ovaj događaj!</string>
 
 
     <string-array name="kategorijeSpinner">

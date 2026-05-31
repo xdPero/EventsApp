@@ -16,10 +16,10 @@ public class AttendingEventAdapter extends BaseAdapter {
     private Context context;
     private List<Event> events;
     private LayoutInflater inflater;
-    private int userId;
+    private String userId;
 
 
-    public AttendingEventAdapter(Context context, int userId) {
+    public AttendingEventAdapter(Context context, String userId) {
         this.context = context;
         this.userId = userId;
         this.events = new ArrayList<>();
@@ -75,7 +75,6 @@ public class AttendingEventAdapter extends BaseAdapter {
 
             holder.btnOceni.setOnClickListener(v -> {
                 Intent intent = new Intent(context, RatingActivity.class);
-
                 intent.putExtra("eventId", event.getId());
                 intent.putExtra("userId", userId);
                 context.startActivity(intent);
