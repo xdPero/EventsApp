@@ -456,7 +456,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         cv.put(COL_EVENT_RATINGS_COUNT, ratingCount);
 
         int rows = db.update(TABLE_EVENTS, cv,  "server_id=?", new String[]{serverId});
-        // POPRAVKA: Ako server_id već postoji, zameni ga novim podacima (nema više UNIQUE greške)
         if (rows == 0) {
             result = db.insertWithOnConflict(TABLE_EVENTS, null, cv, SQLiteDatabase.CONFLICT_REPLACE);
         }
@@ -601,6 +600,14 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             cursor.close();
         }
         return id;
+    }
+
+    public void updateEventRating(int localEventId, double avgRating, int ratingsCount) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        ContentValues cv = new ContentValues();
+        cv.put(COL_EVENT_AVG_RATING, avgRating);
+        cv.put(COL_EVENT_RATINGS_COUNT, ratingsCount);
+        db.update(TABLE_EVENTS, cv, COL_EVENT_ID + " = ?", new String[]{String.valueOf(localEventId)});
     }
 
 

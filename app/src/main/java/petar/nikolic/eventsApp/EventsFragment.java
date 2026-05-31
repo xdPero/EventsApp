@@ -255,9 +255,9 @@ public class EventsFragment extends Fragment {
                                 numberOfAttendees = obj.getInt("numberOfAttendees");
                             }
                             double averageRating = 0;
-                            if (obj.has("averageRating"))
+                            if (obj.has("avgRating"))
                             {
-                                averageRating = obj.getDouble("averageRating");
+                                averageRating = obj.getDouble("avgRating");
                             }
                             int numberOfRatings = 0;
                             if (obj.has("numberOfRatings"))
