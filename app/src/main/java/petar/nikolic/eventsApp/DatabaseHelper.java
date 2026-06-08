@@ -38,6 +38,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     public static final String COL_EVENT_AVG_RATING = "prosecnaOcena";
     public static final String COL_EVENT_RATINGS_COUNT = "brojOcena";
 
+
     // attendance tabela
     public static final String TABLE_ATTENDANCE = "attendance";
     public static final String COL_ATT_ID = "id";
@@ -70,7 +71,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         sqLiteDatabase.execSQL(CREATE_USERS_TABLE);
 
         // events tabela
-        // events tabela - ČISTA I BEZ BLOKADA ZA UPIS
         String CREATE_EVENTS_TABLE = "CREATE TABLE " + TABLE_EVENTS + " ("
                 + COL_EVENT_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
                 + COL_EVENT_SERVER_ID + " TEXT UNIQUE, "
@@ -246,7 +246,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         int lokalniIdBrojac = 1;
         for (String[] event : initialEvents) {
             ContentValues cv = new ContentValues();
-            // POPRAVKA: Dodeljujemo jedinstven privremeni mrežni ID da UNIQUE provera u bazi ne pravi problem
             cv.put(COL_EVENT_SERVER_ID, "local_init_id_" + lokalniIdBrojac++);
             cv.put(COL_EVENT_NAME, event[0]);
             cv.put(COL_EVENT_DESCRIPTION, event[1]);
@@ -436,7 +435,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return "ERROR";
     }
 
-    // POPRAVLJENO: Jedinstvena i blindirana metoda za upis mrežnih događaja sa server_id parametrom
+
     public boolean insertOrUpdateEvent(String serverId, String naziv, String opis, String lokacija, String datumVreme,
                                        String kategorija, int promoted, int kapacitet, int brojPrisutnih, double averageRating, int ratingCount) {
         SQLiteDatabase db = this.getWritableDatabase();
@@ -519,8 +518,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     public void deleteAllEvents() {
         SQLiteDatabase db = this.getWritableDatabase();
-        // VAŽNO: Ne brišemo attendance ni ratings — korisnikovi statusi moraju ostati!
-        // Brišemo samo događaje koji NEMAJU attendance ili ratings zapis (tj. "sirove" događaje)
+
         db.execSQL("DELETE FROM " + TABLE_EVENTS +
                 " WHERE " + COL_EVENT_ID + " NOT IN (SELECT DISTINCT " + COL_ATT_EVENT_ID + " FROM " + TABLE_ATTENDANCE + ")" +
                 " AND " + COL_EVENT_ID + " NOT IN (SELECT DISTINCT " + COL_RATING_EVENT_ID + " FROM " + TABLE_RATINGS + ")");

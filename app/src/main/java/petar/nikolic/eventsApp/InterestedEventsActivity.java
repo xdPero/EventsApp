@@ -103,7 +103,7 @@ public class InterestedEventsActivity extends AppCompatActivity {
                             JSONObject record = jsonArray.getJSONObject(i);
                             String commitment = record.optString("commitment", "");
 
-                            // Nas ovde zanimaju samo zainteresovani zapisi??
+                            // Nas ovde zanimaju samo zainteresovani zapisi
                             if (!"ZAINTERESOVAN".equalsIgnoreCase(commitment)) continue;
 
                             JSONObject eventObj = record.optJSONObject("event");

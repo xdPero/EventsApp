@@ -118,7 +118,7 @@ public class EventsFragment extends Fragment {
                 // 3. Username
                 intent.putExtra("username", username);
 
-                // 4. Lokalni ID (int) ako ti zatreba za SQLite operacije
+                // 4. Lokalni ID (int)
                 intent.putExtra("localUserId", userId);
 
                 startActivity(intent);

@@ -121,7 +121,7 @@ public class AttendingEventsActivity extends AppCompatActivity {
                             JSONObject record = jsonArray.getJSONObject(i);
                             String commitment = record.optString("commitment", "");
 
-                            // Svaki zapis ima populate-ovani event objekat
+
                             JSONObject eventObj = record.optJSONObject("event");
                             if (eventObj == null) continue;
 
@@ -139,7 +139,7 @@ public class AttendingEventsActivity extends AppCompatActivity {
 
                             if (serverEventId.isEmpty() || name.isEmpty()) continue;
 
-                            // Upisujemo/ažuriramo događaj u lokalnoj bazi
+
                             dbHelper.insertOrUpdateEvent(serverEventId, name, description, location,
                                     eventTime, category, promoted, capacity,
                                     numberOfAttendees, averageRating, numberOfRatings);
@@ -148,7 +148,7 @@ public class AttendingEventsActivity extends AppCompatActivity {
                             int localEventId = dbHelper.getLocalEventIdByServerId(serverEventId);
                             if (localEventId == -1) continue;
 
-                            // Na osnovu commitment vrednosti postavljamo status u bazi
+
                             if ("PRISUSTVUJE".equalsIgnoreCase(commitment)) {
                                 dbHelper.setAttendingStatus(localUserId, localEventId,
                                         promoted == 1, capacity, numberOfAttendees);

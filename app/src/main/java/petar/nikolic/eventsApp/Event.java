@@ -18,6 +18,7 @@ public class Event {
     private int attendingCount;
     private double averageRating;
     private int ratingCount;
+    private boolean isExclusive;
 
     public Event(String name, String description, String location, String dateTime,
                                String category, int imageResId, boolean isPromoted, int capacity)
@@ -94,6 +95,7 @@ public class Event {
     public double getAvgRating(){return averageRating;}
     public int getRatingCount(){return ratingCount;}
     public int getId() {return id;}
+    public boolean isExclusive(){return isExclusive;}
 
 
 
@@ -109,7 +111,7 @@ public class Event {
     public void setAttendingCount(int attendingCount){this.attendingCount=attendingCount;}
     public void setAvgRating(double averageRating){this.averageRating=averageRating;}
     public void setRatingCount(int ratingCount){this.ratingCount=ratingCount;}
-    public void setId(int id) { this.id = id; }
-
+    public void setId(int id) {this.id = id;}
+    private void setExclusive(boolean isExclusive){this.isExclusive=isExclusive;}
 
 }

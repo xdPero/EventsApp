@@ -7,6 +7,10 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.Manifest;
+import android.content.pm.PackageManager;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 
 public class EventsActivity extends AppCompatActivity {
     String username;
@@ -18,6 +22,34 @@ public class EventsActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_events);
+        NotificationHelper.createNotificationChannel(this);
+
+        NotificationHelper.showNewEventNotification(
+                this,
+                "TEST EVENT");
+
+
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+
+            if (ContextCompat.checkSelfPermission(
+                    this,
+                    Manifest.permission.POST_NOTIFICATIONS)
+                    != PackageManager.PERMISSION_GRANTED) {
+
+                ActivityCompat.requestPermissions(
+                        this,
+                        new String[]{Manifest.permission.POST_NOTIFICATIONS},
+                        100);
+            }
+        }
+
+        Intent serviceIntent =
+                new Intent(
+                        this,
+                        ExclusiveEventService.class);
+        startService(serviceIntent);
+
+
         TextView welcomeUserText = findViewById(R.id.loggedUser);
         Bundle out = new Bundle();
         EventsFragment fragment = new EventsFragment();
