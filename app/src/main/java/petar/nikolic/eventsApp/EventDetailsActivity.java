@@ -38,6 +38,25 @@ public class EventDetailsActivity extends AppCompatActivity {
         String username = getIntent().getStringExtra("username");
         localUserId = getIntent().getIntExtra("localUserId", -1);
 
+
+        android.util.Log.e(
+                "DEBUG_ACTIVITY",
+                "eventId = " + eventId);
+
+        android.util.Log.e(
+                "DEBUG_ACTIVITY",
+                "serverUserId = " + serverUserId);
+
+        android.util.Log.e(
+                "DEBUG_ACTIVITY",
+                "username = " + username);
+
+        android.util.Log.e(
+                "DEBUG_ACTIVITY",
+                "localUserId = " + localUserId);
+
+
+
         // Ako lokalni ID nije stigao direktno, potraži preko username-a
         if (localUserId == -1 && username != null && !username.isEmpty()) {
             localUserId = dbHelper.getUserIdByUsername(username);
@@ -68,6 +87,31 @@ public class EventDetailsActivity extends AppCompatActivity {
 
         Button btnInt = findViewById(R.id.btnInterested);
         Button btnAtt = findViewById(R.id.btnAttending);
+
+        long expirationTime =
+                getSharedPreferences(
+                        "exclusive_event",
+                        MODE_PRIVATE)
+                        .getLong(
+                                "expirationTime",
+                                0);
+
+        String exclusiveName =
+                getSharedPreferences(
+                        "exclusive_event",
+                        MODE_PRIVATE)
+                        .getString(
+                                "eventName",
+                                "");
+
+        if(currentEvent.getName().equals(exclusiveName))
+        {
+            if(System.currentTimeMillis() > expirationTime)
+            {
+                btnAtt.setEnabled(false);
+                btnAtt.setText("ISTEKAO ROK");
+            }
+        }
 
         iv.setImageResource(currentEvent.getImageResId());
         tvTitle.setText(currentEvent.getName());
@@ -101,96 +145,300 @@ public class EventDetailsActivity extends AppCompatActivity {
     }
 
     private void saljiPrisustvoNaServer(final String tipStatusa) {
-        String serverEventId = dbHelper.getServerEventIdByLocalId(eventId);
 
-        android.util.Log.e("MOJ_LOG", "--- PROVERA IDENTIFIKATORA PRE SLANJA ---");
-        android.util.Log.e("MOJ_LOG", "localUserId: " + localUserId);
-        android.util.Log.e("MOJ_LOG", "serverUserId: " + serverUserId);
-        android.util.Log.e("MOJ_LOG", "localEventId (eventId): " + eventId);
-        android.util.Log.e("MOJ_LOG", "serverEventId: " + serverEventId);
+        android.util.Log.e("ATTENDING_DEBUG", "Kliknut " + tipStatusa);
 
-        if (localUserId == -1 || serverUserId == null || serverEventId == null || serverUserId.isEmpty() || serverEventId.isEmpty()) {
-            Toast.makeText(this, "Greška: Identifikatori korisnika ili događaja nisu ispravni!", Toast.LENGTH_SHORT).show();
+        long expirationTime =
+                getSharedPreferences(
+                        "exclusive_event",
+                        MODE_PRIVATE)
+                        .getLong(
+                                "expirationTime",
+                                0);
+
+        String exclusiveName =
+                getSharedPreferences(
+                        "exclusive_event",
+                        MODE_PRIVATE)
+                        .getString(
+                                "eventName",
+                                "");
+
+        if (currentEvent.getName().equals(exclusiveName)
+                && System.currentTimeMillis() > expirationTime)
+        {
+            Toast.makeText(
+                            this,
+                            "Vrijeme za prijavu je isteklo",
+                            Toast.LENGTH_SHORT)
+                    .show();
+
             return;
         }
 
-        String trenutniStatus = dbHelper.getUserAttendanceStatus(localUserId, eventId);
-        if ("PRISUSTVUJE".equals(trenutniStatus)) {
-            Toast.makeText(this, getString(R.string.vecPrijavljeni), Toast.LENGTH_SHORT).show();
-            return;
-        }
-        if ("ZAINTERESOVAN".equals(trenutniStatus) && tipStatusa.equals("ZAINTERESOVAN")) {
-            Toast.makeText(this, getString(R.string.vecZainteresovan), Toast.LENGTH_SHORT).show();
+        final String serverEventId =
+                dbHelper.getServerEventIdByLocalId(eventId);
+
+        android.util.Log.e(
+                "MOJ_LOG",
+                "--- PROVERA IDENTIFIKATORA PRE SLANJA ---");
+
+        android.util.Log.e(
+                "MOJ_LOG",
+                "localUserId: " + localUserId);
+
+        android.util.Log.e(
+                "MOJ_LOG",
+                "serverUserId: " + serverUserId);
+
+        android.util.Log.e(
+                "MOJ_LOG",
+                "localEventId (eventId): " + eventId);
+
+        android.util.Log.e(
+                "MOJ_LOG",
+                "serverEventId: " + serverEventId);
+
+        android.util.Log.e(
+                "ATTENDING_DEBUG",
+                "local eventId = " + eventId);
+
+        android.util.Log.e(
+                "ATTENDING_DEBUG",
+                "server eventId = " + serverEventId);
+
+        android.util.Log.e(
+                "ATTENDING_DEBUG",
+                "server userId = " + serverUserId);
+
+        android.util.Log.e(
+                "ATTENDING_DEBUG",
+                "local userId = " + localUserId);
+
+        if (localUserId == -1
+                || serverUserId == null
+                || serverEventId == null
+                || serverUserId.isEmpty()
+                || serverEventId.isEmpty())
+        {
+            Toast.makeText(
+                            this,
+                            "Greška: Identifikatori korisnika ili događaja nisu ispravni!",
+                            Toast.LENGTH_SHORT)
+                    .show();
+
             return;
         }
 
-        if (tipStatusa.equals("PRISUSTVUJE") && currentEvent.getIsPromoted() && (currentEvent.getCapacity() - currentEvent.getAttendingCount()) <= 0) {
-            Toast.makeText(this, getString(R.string.nemaSlobodnih), Toast.LENGTH_SHORT).show();
+        String trenutniStatus =
+                dbHelper.getUserAttendanceStatus(
+                        localUserId,
+                        eventId);
+
+        if ("PRISUSTVUJE".equals(trenutniStatus))
+        {
+            Toast.makeText(
+                            this,
+                            getString(R.string.vecPrijavljeni),
+                            Toast.LENGTH_SHORT)
+                    .show();
+
+            return;
+        }
+
+        if ("ZAINTERESOVAN".equals(trenutniStatus)
+                && tipStatusa.equals("ZAINTERESOVAN"))
+        {
+            Toast.makeText(
+                            this,
+                            getString(R.string.vecZainteresovan),
+                            Toast.LENGTH_SHORT)
+                    .show();
+
+            return;
+        }
+
+        if (tipStatusa.equals("PRISUSTVUJE")
+                && currentEvent.getIsPromoted()
+                && (currentEvent.getCapacity()
+                - currentEvent.getAttendingCount()) <= 0)
+        {
+            Toast.makeText(
+                            this,
+                            getString(R.string.nemaSlobodnih),
+                            Toast.LENGTH_SHORT)
+                    .show();
+
             return;
         }
 
         Thread networkThread = new Thread(new Runnable() {
+
             @Override
             public void run() {
+
+                android.util.Log.e(
+                        "ATTENDING_DEBUG",
+                        "THREAD START");
+
                 HttpURLConnection urlConnection = null;
+
                 try {
-                    URL url = new URL(SERVER_URL_BASE + "/attendance");
-                    urlConnection = (HttpURLConnection) url.openConnection();
-                    urlConnection.setRequestMethod("POST");
-                    urlConnection.setRequestProperty("Content-Type", "application/json;charset=UTF-8");
-                    urlConnection.setRequestProperty("Accept", "application/json");
+
+                    URL url =
+                            new URL(
+                                    SERVER_URL_BASE
+                                            + "/attendance");
+
+                    urlConnection =
+                            (HttpURLConnection)
+                                    url.openConnection();
+
+                    urlConnection.setRequestMethod(
+                            "POST");
+
+                    urlConnection.setRequestProperty(
+                            "Content-Type",
+                            "application/json;charset=UTF-8");
+
+                    urlConnection.setRequestProperty(
+                            "Accept",
+                            "application/json");
+
                     urlConnection.setDoOutput(true);
                     urlConnection.setDoInput(true);
 
-                    JSONObject jsonObject = new JSONObject();
-                    jsonObject.put("userId", serverUserId);
-                    jsonObject.put("eventId", serverEventId);
-                    jsonObject.put("commitment", tipStatusa);
+                    JSONObject jsonObject =
+                            new JSONObject();
 
-                    DataOutputStream os = new DataOutputStream(urlConnection.getOutputStream());
-                    os.writeBytes(jsonObject.toString());
+                    android.util.Log.e(
+                            "ATTENDING_DEBUG",
+                            "pravim JSON");
+
+                    jsonObject.put(
+                            "userId",
+                            serverUserId);
+
+                    jsonObject.put(
+                            "eventId",
+                            serverEventId);
+
+                    jsonObject.put(
+                            "commitment",
+                            tipStatusa);
+
+                    android.util.Log.e(
+                            "ATTENDING_DEBUG",
+                            jsonObject.toString());
+
+                    DataOutputStream os =
+                            new DataOutputStream(
+                                    urlConnection.getOutputStream());
+
+                    os.writeBytes(
+                            jsonObject.toString());
+
                     os.flush();
                     os.close();
 
-                    int responseCode = urlConnection.getResponseCode();
-                    if (responseCode == HttpURLConnection.HTTP_OK || responseCode == HttpURLConnection.HTTP_CREATED) {
+                    int responseCode =
+                            urlConnection.getResponseCode();
+
+                    android.util.Log.e(
+                            "ATTENDING_DEBUG",
+                            "responseCode = "
+                                    + responseCode);
+
+                    if (responseCode == HttpURLConnection.HTTP_OK
+                            || responseCode == HttpURLConnection.HTTP_CREATED)
+                    {
                         runOnUiThread(new Runnable() {
+
                             @Override
                             public void run() {
-                                if (tipStatusa.equals("ZAINTERESOVAN")) {
-                                    boolean uspeh = dbHelper.setInterestedStatus(localUserId, eventId);
-                                    if (uspeh) {
-                                        Toast.makeText(EventDetailsActivity.this, getString(R.string.dodatZainteresovane), Toast.LENGTH_SHORT).show();
+
+                                if (tipStatusa.equals("ZAINTERESOVAN"))
+                                {
+                                    boolean uspeh =
+                                            dbHelper.setInterestedStatus(
+                                                    localUserId,
+                                                    eventId);
+
+                                    if (uspeh)
+                                    {
+                                        Toast.makeText(
+                                                        EventDetailsActivity.this,
+                                                        getString(R.string.dodatZainteresovane),
+                                                        Toast.LENGTH_SHORT)
+                                                .show();
                                     }
+
                                     finish();
-                                } else {
-                                    String rezultat = dbHelper.setAttendingStatus(
-                                            localUserId,
-                                            eventId,
-                                            currentEvent.getIsPromoted(),
-                                            currentEvent.getCapacity(),
-                                            currentEvent.getAttendingCount()
-                                    );
-                                    if ("SUCCESS".equals(rezultat)) {
-                                        Toast.makeText(EventDetailsActivity.this, getString(R.string.uspesnaPrijava), Toast.LENGTH_SHORT).show();
+                                }
+                                else
+                                {
+                                    String rezultat =
+                                            dbHelper.setAttendingStatus(
+                                                    localUserId,
+                                                    eventId,
+                                                    currentEvent.getIsPromoted(),
+                                                    currentEvent.getCapacity(),
+                                                    currentEvent.getAttendingCount());
+
+                                    android.util.Log.e(
+                                            "ATTENDING_DEBUG",
+                                            "rezultat = " + rezultat);
+
+                                    if ("SUCCESS".equals(rezultat))
+                                    {
+                                        Toast.makeText(
+                                                        EventDetailsActivity.this,
+                                                        getString(R.string.uspesnaPrijava),
+                                                        Toast.LENGTH_SHORT)
+                                                .show();
                                     }
+
                                     finish();
                                 }
                             }
                         });
-                    } else {
-                        runOnUiThread(() -> Toast.makeText(EventDetailsActivity.this, "Server odbio registraciju. Kod: " + responseCode, Toast.LENGTH_SHORT).show());
                     }
-                } catch (Exception e) {
-                    e.printStackTrace();
-                    runOnUiThread(() -> Toast.makeText(EventDetailsActivity.this, "Mrežna greška!", Toast.LENGTH_SHORT).show());
-                } finally {
-                    if (urlConnection != null) {
+                    else
+                    {
+                        runOnUiThread(() ->
+                                Toast.makeText(
+                                                EventDetailsActivity.this,
+                                                "Server odbio registraciju. Kod: "
+                                                        + responseCode,
+                                                Toast.LENGTH_SHORT)
+                                        .show());
+                    }
+
+                }
+                catch (Exception e)
+                {
+                    android.util.Log.e(
+                            "ATTENDING_DEBUG",
+                            "GRESKA",
+                            e);
+
+                    runOnUiThread(() ->
+                            Toast.makeText(
+                                            EventDetailsActivity.this,
+                                            "Mrežna greška!",
+                                            Toast.LENGTH_SHORT)
+                                    .show());
+                }
+                finally
+                {
+                    if (urlConnection != null)
+                    {
                         urlConnection.disconnect();
                     }
                 }
             }
         });
+
         networkThread.start();
     }
 }

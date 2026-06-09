@@ -25,7 +25,8 @@
             android:exported="false" />
         <activity
             android:name=".EventDetailsActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:parentActivityName=".EventsActivity"/>
         <activity
             android:name=".CreateEventActivity"
             android:exported="false" />

@@ -100,7 +100,7 @@ public class Event {
 
 
 
-    public void getName(String name) {this.name = name;}
+    public void setName(String name) {this.name = name;}
     public void setDescription(String description){this.description=description;}
     public void setLocation(String location){this.location=location;}
     public void setDateTime(String dateTime){this.dateTime=dateTime;}

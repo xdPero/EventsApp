@@ -10,6 +10,10 @@ import java.io.DataOutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import android.os.Looper;
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Locale;
+import java.util.Random;
 
 
 
@@ -92,23 +96,72 @@ public class ExclusiveEventService extends Service {
                         "Exclusive Event "
                                 + System.currentTimeMillis();
 
+                Random random = new Random();
+
                 jsonObject.put("name", eventName);
 
                 jsonObject.put(
                         "description",
                         "Ekskluzivni dogadjaj");
 
+                String[] locations = {
+                        "Novi Sad",
+                        "Beograd",
+                        "Niš",
+                        "Kragujevac",
+                        "Subotica"
+                };
+
+                String location =
+                        locations[random.nextInt(locations.length)];
+
                 jsonObject.put(
                         "location",
-                        "Novi Sad");
+                        location);
+
+                String[] categories = {
+                        "Party",
+                        "Concert",
+                        "Sport",
+                        "Stand-Up & Theater",
+                        "Festival",
+                        "Exhibition"
+                };
+
+                String category =
+                        categories[random.nextInt(categories.length)];
+
+                Calendar calendar =
+                        Calendar.getInstance();
+
+                calendar.add(
+                        Calendar.DAY_OF_MONTH,
+                        random.nextInt(30) + 1);
+
+                calendar.set(
+                        Calendar.HOUR_OF_DAY,
+                        10 + random.nextInt(13));
+
+                calendar.set(
+                        Calendar.MINUTE,
+                        random.nextInt(60));
+
+                SimpleDateFormat formatter =
+                        new SimpleDateFormat(
+                                "dd.MM.yyyy HH:mm",
+                                Locale.getDefault());
+
+                String eventTime =
+                        formatter.format(
+                                calendar.getTime());
 
                 jsonObject.put(
                         "eventTime",
-                        "20.06.2026 20:00");
+                        eventTime);
 
                 jsonObject.put(
                         "category",
-                        "Party");
+                        category);
 
                 jsonObject.put(
                         "promoted",
@@ -139,21 +192,124 @@ public class ExclusiveEventService extends Service {
                         "Response code = " + responseCode);
 
 
-                if (responseCode == HttpURLConnection.HTTP_OK) {
+                if (responseCode == HttpURLConnection.HTTP_OK
+                        || responseCode == HttpURLConnection.HTTP_CREATED)
+                {
+                    java.io.BufferedReader reader =
+                            new java.io.BufferedReader(
+                                    new java.io.InputStreamReader(
+                                            connection.getInputStream()));
+
+                    StringBuilder responseBuilder =
+                            new StringBuilder();
+
+                    String line;
+
+                    while ((line = reader.readLine()) != null)
+                    {
+                        responseBuilder.append(line);
+                    }
+
+                    reader.close();
+
+                    android.util.Log.e(
+                            "DEBUG_EVENT",
+                            "Server response = "
+                                    + responseBuilder);
+
+                    JSONObject responseJson =
+                            new JSONObject(
+                                    responseBuilder.toString());
+
+                    String serverEventId =
+                            responseJson.getString("_id");
+
+                    android.util.Log.e(
+                            "DEBUG_EVENT",
+                            "serverEventId = "
+                                    + serverEventId);
+
+                    DatabaseHelper dbHelper =
+                            new DatabaseHelper(
+                                    ExclusiveEventService.this);
+
+                    int imageRes;
+
+                    switch (category)
+                    {
+                        case "Concert":
+                            imageRes = R.drawable.concert;
+                            break;
+
+                        case "Sport":
+                            imageRes = R.drawable.sport;
+                            break;
+
+                        case "Stand-Up & Theater":
+                            imageRes = R.drawable.standup_theater;
+                            break;
+
+                        case "Festival":
+                            imageRes = R.drawable.festival;
+                            break;
+
+                        case "Exhibition":
+                            imageRes = R.drawable.exhibition;
+                            break;
+
+                        default:
+                            imageRes = R.drawable.party;
+                            break;
+                    }
+
+                    Event event =
+                            new Event(
+                                    eventName,
+                                    "Ekskluzivni dogadjaj",
+                                    location,
+                                    eventTime,
+                                    category,
+                                    imageRes,
+                                    false,
+                                    0);
+
+                    long localId =
+                            dbHelper.insertEvent(
+                                    event,
+                                    serverEventId);
+
+                    android.util.Log.e(
+                            "DEBUG_EVENT",
+                            "localEventId = "
+                                    + localId);
 
                     Handler mainHandler =
-                            new Handler(Looper.getMainLooper());
-
-
+                            new Handler(
+                                    Looper.getMainLooper());
 
                     mainHandler.post(() -> {
 
                         NotificationHelper.showNewEventNotification(
                                 ExclusiveEventService.this,
                                 eventName);
-                        startCountdown(eventName);
-                    });
 
+                        getSharedPreferences(
+                                "exclusive_event",
+                                MODE_PRIVATE)
+                                .edit()
+                                .putString(
+                                        "eventName",
+                                        eventName)
+                                .putLong(
+                                        "expirationTime",
+                                        System.currentTimeMillis()
+                                                + REGISTRATION_WINDOW)
+                                .apply();
+
+                        startCountdown(
+                                eventName);
+
+                    });
                 }
             }
             catch (Exception e) {

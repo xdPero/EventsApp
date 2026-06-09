@@ -114,6 +114,15 @@ public class MainActivity extends AppCompatActivity {
                         runOnUiThread(new Runnable() {
                             @Override
                             public void run() {
+                                getSharedPreferences(
+                                        "user_data",
+                                        MODE_PRIVATE)
+                                        .edit()
+                                        .putString("userId", serverUserId)
+                                        .putString("username", username)
+                                        .putString("email", email)
+                                        .putBoolean("isAdmin", serverIsAdmin)
+                                        .apply();
                                 Intent intent = new Intent(MainActivity.this, EventsActivity.class);
                                 Bundle bundle = new Bundle();
                                 bundle.putString("userId", serverUserId);
@@ -218,6 +227,16 @@ public class MainActivity extends AppCompatActivity {
                                     return;
                                 }
 
+
+                                getSharedPreferences(
+                                        "user_data",
+                                        MODE_PRIVATE)
+                                        .edit()
+                                        .putString("userId", serverUserId)
+                                        .putString("username", username)
+                                        .putString("email", email)
+                                        .putBoolean("isAdmin", serverIsAdmin)
+                                        .apply();
                                 Intent intent = new Intent(MainActivity.this, EventsActivity.class);
                                 Bundle bundle = new Bundle();
                                 bundle.putString("userId", serverUserId);
