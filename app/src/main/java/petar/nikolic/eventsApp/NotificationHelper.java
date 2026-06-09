@@ -80,29 +80,13 @@ public class NotificationHelper {
                         context,
                         EventDetailsActivity.class);
 
-        intent.putExtra(
-                "eventId",
-                eventId);
+        intent.putExtra("eventId", eventId);
+        intent.putExtra("userId", userId);
+        intent.putExtra("username", username);
+        intent.putExtra("email", email);
+        intent.putExtra("isAdmin", isAdmin);
 
-        intent.putExtra(
-                "userId",
-                userId);
-
-        intent.putExtra(
-                "username",
-                username);
-
-        intent.putExtra(
-                "email",
-                email);
-
-        intent.putExtra(
-                "isAdmin",
-                isAdmin);
-
-        intent.putExtra(
-                "localUserId",
-                localUserId);
+        intent.putExtra("localUserId", localUserId);
 
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
 
@@ -189,21 +173,10 @@ public class NotificationHelper {
             String eventName,
             long remainingMillis)
     {
-        long totalSeconds =
-                remainingMillis / 1000;
-
-        long minutes =
-                totalSeconds / 60;
-
-        long seconds =
-                totalSeconds % 60;
-
-        String timeString =
-                String.format(
-                        "%02d:%02d",
-                        minutes,
-                        seconds);
-
+        long totalSeconds = remainingMillis / 1000;
+        long minutes = totalSeconds / 60;
+        long seconds = totalSeconds % 60;
+        String timeString = String.format("%02d:%02d", minutes, seconds);
         PendingIntent pendingIntent =
                 createPendingIntent(
                         context,
@@ -272,9 +245,7 @@ public class NotificationHelper {
                 Manifest.permission.POST_NOTIFICATIONS)
                 == PackageManager.PERMISSION_GRANTED)
         {
-            manager.notify(
-                    1,
-                    builder.build());
+            manager.notify(1, builder.build());
         }
     }
 }

@@ -615,10 +615,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
         SQLiteDatabase db = this.getReadableDatabase();
 
-        String query =
-                "SELECT " + COL_EVENT_ID +
-                        " FROM " + TABLE_EVENTS +
-                        " WHERE " + COL_EVENT_NAME + " = ?";
+        String query = "SELECT " + COL_EVENT_ID + " FROM " + TABLE_EVENTS + " WHERE " + COL_EVENT_NAME + " = ?";
 
         Cursor cursor =
                 db.rawQuery(
@@ -629,17 +626,13 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
             id = cursor.getInt(0);
 
-            android.util.Log.e(
-                    "DEBUG_EVENT",
-                    "Pronađen lokalni eventId = " + id);
+            android.util.Log.e("DEBUG_EVENT", "Pronađen lokalni eventId = " + id);
 
             cursor.close();
         }
         else
         {
-            android.util.Log.e(
-                    "DEBUG_EVENT",
-                    "NIJE pronađen događaj za ime: " + eventName);
+            android.util.Log.e("DEBUG_EVENT", "NIJE pronađen događaj za ime: " + eventName);
         }
         return id;
     }
@@ -648,65 +641,21 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             Event event,
             String serverId)
     {
-        SQLiteDatabase db =
-                this.getWritableDatabase();
-
-        ContentValues values =
-                new ContentValues();
-
-        values.put(
-                COL_EVENT_SERVER_ID,
-                serverId);
-
-        values.put(
-                COL_EVENT_NAME,
-                event.getName());
-
-        values.put(
-                COL_EVENT_DESCRIPTION,
-                event.getDescription());
-
-        values.put(
-                COL_EVENT_LOCATION,
-                event.getLocation());
-
-        values.put(
-                COL_EVENT_DATETIME,
-                event.getDateTime());
-
-        values.put(
-                COL_EVENT_CATEGORY,
-                event.getCategory());
-
-        values.put(
-                COL_EVENT_PROMOTED,
-                event.getIsPromoted() ? 1 : 0);
-
-        values.put(
-                COL_EVENT_CAPACITY,
-                event.getCapacity());
-
-        values.put(
-                COL_EVENT_ATTENDEES,
-                0);
-
-        values.put(
-                COL_EVENT_AVG_RATING,
-                0.0);
-
-        values.put(
-                COL_EVENT_RATINGS_COUNT,
-                0);
-
-        long id =
-                db.insert(
-                        TABLE_EVENTS,
-                        null,
-                        values);
-
-        android.util.Log.e(
-                "DEBUG_EVENT",
-                "insertEvent() -> " + id);
+        SQLiteDatabase db = this.getWritableDatabase();
+        ContentValues values = new ContentValues();
+        values.put(COL_EVENT_SERVER_ID, serverId);
+        values.put(COL_EVENT_NAME, event.getName());
+        values.put(COL_EVENT_DESCRIPTION, event.getDescription());
+        values.put(COL_EVENT_LOCATION, event.getLocation());
+        values.put(COL_EVENT_DATETIME, event.getDateTime());
+        values.put(COL_EVENT_CATEGORY, event.getCategory());
+        values.put(COL_EVENT_PROMOTED, event.getIsPromoted() ? 1 : 0);
+        values.put(COL_EVENT_CAPACITY, event.getCapacity());
+        values.put(COL_EVENT_ATTENDEES, 0);
+        values.put(COL_EVENT_AVG_RATING, 0.0);
+        values.put(COL_EVENT_RATINGS_COUNT, 0);
+        long id = db.insert(TABLE_EVENTS, null, values);
+        android.util.Log.e("DEBUG_EVENT", "insertEvent() -> " + id);
 
         return id;
     }

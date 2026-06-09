@@ -179,50 +179,20 @@ public class EventDetailsActivity extends AppCompatActivity {
         final String serverEventId =
                 dbHelper.getServerEventIdByLocalId(eventId);
 
-        android.util.Log.e(
-                "MOJ_LOG",
-                "--- PROVERA IDENTIFIKATORA PRE SLANJA ---");
+        android.util.Log.e("MOJ_LOG", "--- PROVERA IDENTIFIKATORA PRE SLANJA ---");
+        android.util.Log.e("MOJ_LOG", "localUserId: " + localUserId);
+        android.util.Log.e("MOJ_LOG", "serverUserId: " + serverUserId);
+        android.util.Log.e("MOJ_LOG", "localEventId (eventId): " + eventId);
+        android.util.Log.e("MOJ_LOG", "serverEventId: " + serverEventId);
+        android.util.Log.e("ATTENDING_DEBUG", "local eventId = " + eventId);
+        android.util.Log.e("ATTENDING_DEBUG", "server eventId = " + serverEventId);
+        android.util.Log.e("ATTENDING_DEBUG", "server userId = " + serverUserId);
+        android.util.Log.e("ATTENDING_DEBUG", "local userId = " + localUserId);
 
-        android.util.Log.e(
-                "MOJ_LOG",
-                "localUserId: " + localUserId);
-
-        android.util.Log.e(
-                "MOJ_LOG",
-                "serverUserId: " + serverUserId);
-
-        android.util.Log.e(
-                "MOJ_LOG",
-                "localEventId (eventId): " + eventId);
-
-        android.util.Log.e(
-                "MOJ_LOG",
-                "serverEventId: " + serverEventId);
-
-        android.util.Log.e(
-                "ATTENDING_DEBUG",
-                "local eventId = " + eventId);
-
-        android.util.Log.e(
-                "ATTENDING_DEBUG",
-                "server eventId = " + serverEventId);
-
-        android.util.Log.e(
-                "ATTENDING_DEBUG",
-                "server userId = " + serverUserId);
-
-        android.util.Log.e(
-                "ATTENDING_DEBUG",
-                "local userId = " + localUserId);
-
-        if (localUserId == -1
-                || serverUserId == null
-                || serverEventId == null
-                || serverUserId.isEmpty()
-                || serverEventId.isEmpty())
+        if (localUserId == -1 || serverUserId == null || serverEventId == null || serverUserId.isEmpty() || serverEventId.isEmpty())
         {
             Toast.makeText(
-                            this,
+                        this,
                             "Greška: Identifikatori korisnika ili događaja nisu ispravni!",
                             Toast.LENGTH_SHORT)
                     .show();
@@ -311,46 +281,23 @@ public class EventDetailsActivity extends AppCompatActivity {
                     JSONObject jsonObject =
                             new JSONObject();
 
-                    android.util.Log.e(
-                            "ATTENDING_DEBUG",
-                            "pravim JSON");
+                    android.util.Log.e("ATTENDING_DEBUG", "pravim JSON");
+                    jsonObject.put("userId", serverUserId);
+                    jsonObject.put("eventId", serverEventId);
+                    jsonObject.put("commitment", tipStatusa);
+                    android.util.Log.e("ATTENDING_DEBUG", jsonObject.toString());
+                    DataOutputStream os = new DataOutputStream(urlConnection.getOutputStream());
 
-                    jsonObject.put(
-                            "userId",
-                            serverUserId);
-
-                    jsonObject.put(
-                            "eventId",
-                            serverEventId);
-
-                    jsonObject.put(
-                            "commitment",
-                            tipStatusa);
-
-                    android.util.Log.e(
-                            "ATTENDING_DEBUG",
-                            jsonObject.toString());
-
-                    DataOutputStream os =
-                            new DataOutputStream(
-                                    urlConnection.getOutputStream());
-
-                    os.writeBytes(
-                            jsonObject.toString());
+                    os.writeBytes(jsonObject.toString());
 
                     os.flush();
                     os.close();
 
-                    int responseCode =
-                            urlConnection.getResponseCode();
+                    int responseCode = urlConnection.getResponseCode();
 
-                    android.util.Log.e(
-                            "ATTENDING_DEBUG",
-                            "responseCode = "
-                                    + responseCode);
+                    android.util.Log.e("ATTENDING_DEBUG", "responseCode = " + responseCode);
 
-                    if (responseCode == HttpURLConnection.HTTP_OK
-                            || responseCode == HttpURLConnection.HTTP_CREATED)
+                    if (responseCode == HttpURLConnection.HTTP_OK || responseCode == HttpURLConnection.HTTP_CREATED)
                     {
                         runOnUiThread(new Runnable() {
 
@@ -417,10 +364,7 @@ public class EventDetailsActivity extends AppCompatActivity {
                 }
                 catch (Exception e)
                 {
-                    android.util.Log.e(
-                            "ATTENDING_DEBUG",
-                            "GRESKA",
-                            e);
+                    android.util.Log.e("ATTENDING_DEBUG", "GRESKA", e);
 
                     runOnUiThread(() ->
                             Toast.makeText(

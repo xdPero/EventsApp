@@ -76,33 +76,21 @@ public class ExclusiveEventService extends Service {
                 URL url = new URL("http://127.0.0.1:3000/events");
 
                 connection = (HttpURLConnection) url.openConnection();
-
                 connection.setRequestMethod("POST");
-
-                connection.setRequestProperty(
-                        "Content-Type",
-                        "application/json;charset=UTF-8");
-
-                connection.setRequestProperty(
-                        "Accept",
-                        "application/json");
-
+                connection.setRequestProperty("Content-Type", "application/json;charset=UTF-8");
+                connection.setRequestProperty("Accept", "application/json");
                 connection.setDoOutput(true);
                 connection.setDoInput(true);
 
                 JSONObject jsonObject = new JSONObject();
 
-                String eventName =
-                        "Exclusive Event "
-                                + System.currentTimeMillis();
+                String eventName = "Exclusive Event " + System.currentTimeMillis();
 
                 Random random = new Random();
 
                 jsonObject.put("name", eventName);
 
-                jsonObject.put(
-                        "description",
-                        "Ekskluzivni dogadjaj");
+                jsonObject.put("description", "Ekskluzivni dogadjaj");
 
                 String[] locations = {
                         "Novi Sad",
@@ -112,12 +100,9 @@ public class ExclusiveEventService extends Service {
                         "Subotica"
                 };
 
-                String location =
-                        locations[random.nextInt(locations.length)];
+                String location = locations[random.nextInt(locations.length)];
 
-                jsonObject.put(
-                        "location",
-                        location);
+                jsonObject.put("location", location);
 
                 String[] categories = {
                         "Party",
@@ -128,72 +113,34 @@ public class ExclusiveEventService extends Service {
                         "Exhibition"
                 };
 
-                String category =
-                        categories[random.nextInt(categories.length)];
+                String category = categories[random.nextInt(categories.length)];
 
-                Calendar calendar =
-                        Calendar.getInstance();
+                Calendar calendar = Calendar.getInstance();
+                calendar.add(Calendar.DAY_OF_MONTH, random.nextInt(30) + 1);
+                calendar.set(Calendar.HOUR_OF_DAY, 10 + random.nextInt(13));
+                calendar.set(Calendar.MINUTE, random.nextInt(60));
+                SimpleDateFormat formatter = new SimpleDateFormat("dd.MM.yyyy HH:mm", Locale.getDefault());
+                String eventTime = formatter.format(calendar.getTime());
+                jsonObject.put("eventTime", eventTime);
+                jsonObject.put("category", category);
+                jsonObject.put("promoted", false);
+                jsonObject.put("capacity", 0);
 
-                calendar.add(
-                        Calendar.DAY_OF_MONTH,
-                        random.nextInt(30) + 1);
-
-                calendar.set(
-                        Calendar.HOUR_OF_DAY,
-                        10 + random.nextInt(13));
-
-                calendar.set(
-                        Calendar.MINUTE,
-                        random.nextInt(60));
-
-                SimpleDateFormat formatter =
-                        new SimpleDateFormat(
-                                "dd.MM.yyyy HH:mm",
-                                Locale.getDefault());
-
-                String eventTime =
-                        formatter.format(
-                                calendar.getTime());
-
-                jsonObject.put(
-                        "eventTime",
-                        eventTime);
-
-                jsonObject.put(
-                        "category",
-                        category);
-
-                jsonObject.put(
-                        "promoted",
-                        false);
-
-                jsonObject.put(
-                        "capacity",
-                        0);
-
-                android.util.Log.e(
-                        "geng",
-                        jsonObject.toString());
+                android.util.Log.e("geng", jsonObject.toString());
 
 
-                DataOutputStream os =
-                        new DataOutputStream(
-                                connection.getOutputStream());
+                DataOutputStream os = new DataOutputStream(connection.getOutputStream());
 
                 os.writeBytes(jsonObject.toString());
                 os.flush();
                 os.close();
 
-                int responseCode =
-                        connection.getResponseCode();
+                int responseCode = connection.getResponseCode();
 
-                android.util.Log.e(
-                        "geng",
-                        "Response code = " + responseCode);
+                android.util.Log.e("geng", "Response code = " + responseCode);
 
 
-                if (responseCode == HttpURLConnection.HTTP_OK
-                        || responseCode == HttpURLConnection.HTTP_CREATED)
+                if (responseCode == HttpURLConnection.HTTP_OK || responseCode == HttpURLConnection.HTTP_CREATED)
                 {
                     java.io.BufferedReader reader =
                             new java.io.BufferedReader(
@@ -212,27 +159,11 @@ public class ExclusiveEventService extends Service {
 
                     reader.close();
 
-                    android.util.Log.e(
-                            "DEBUG_EVENT",
-                            "Server response = "
-                                    + responseBuilder);
-
-                    JSONObject responseJson =
-                            new JSONObject(
-                                    responseBuilder.toString());
-
-                    String serverEventId =
-                            responseJson.getString("_id");
-
-                    android.util.Log.e(
-                            "DEBUG_EVENT",
-                            "serverEventId = "
-                                    + serverEventId);
-
-                    DatabaseHelper dbHelper =
-                            new DatabaseHelper(
-                                    ExclusiveEventService.this);
-
+                    android.util.Log.e("DEBUG_EVENT", "Server response = " + responseBuilder);
+                    JSONObject responseJson = new JSONObject(responseBuilder.toString());
+                    String serverEventId = responseJson.getString("_id");
+                    android.util.Log.e("DEBUG_EVENT", "serverEventId = " + serverEventId);
+                    DatabaseHelper dbHelper = new DatabaseHelper(ExclusiveEventService.this);
                     int imageRes;
 
                     switch (category)
@@ -273,11 +204,7 @@ public class ExclusiveEventService extends Service {
                                     false,
                                     0);
 
-                    long localId =
-                            dbHelper.insertEvent(
-                                    event,
-                                    serverEventId);
-
+                    long localId = dbHelper.insertEvent(event, serverEventId);
                     android.util.Log.e(
                             "DEBUG_EVENT",
                             "localEventId = "

@@ -1,0 +1,48 @@
+[33m9453d54[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m)[m Realizovan EventDetailsActivity i klik na attending
+[33m8689f8b[m[33m ([m[1;31morigin/main[m[33m)[m Iskace notifikacija jej
+[33m05df359[m Iskace mi notifikacija jej
+[33m0473862[m Friends Fragment dodan
+[33mbab7e5c[m Rating Activity korigovanje
+[33m3677023[m Realizovan ratingactivity
+[33m426e141[m Zavrseni interested i attendingevents activity
+[33m96175b6[m Dobavljanje dogadjaja
+[33m982980e[m CreateEventActivity promenjen
+[33m1451089[m Password change odradjen
+[33m1e397df[m Login, register i createEvent dugme
+[33m7920833[m Dodano dugme za admina u register formi
+[33m648f7b5[m Sitna ispravka
+[33m6698127[m Realizovan RatingActivity i popunjen strings.xml
+[33m1f7ac2d[m Realizovan RatingActivity i popunjen strings.xml
+[33m5251d6e[m Sredjen CreateEventsActivity
+[33mbd1857b[m Korigovani InterestedEventsActivity i AttendingEventsActivity
+[33m3f49e3c[m Sitna popravka
+[33m674ad4c[m Popravljen EventsFragment
+[33mcb52c52[m Popravka prethodno dodanih metoda
+[33mf755b81[m Izmenjene klase za login, register i promenu sifre
+[33mb75b4df[m Napravljene potrebne tabele u klasi DatabaseHelper
+[33mc7af82d[m Napravljena DatabaseHelper klasa
+[33me5af5d4[m Realizovana PasswordHasher klasa
+[33mdaa92e3[m Sitna ispravka
+[33m654890c[m Realizovan RatingActivity i odradjene jos neke sitne ispravke
+[33m16eb00d[m Sitna popravka
+[33m3aa0ba5[m Realizovani AttendingEventsActivity, event_item_attending.xml
+[33m3eac3e5[m Realizovan EventDetailsActivity i logika pritiskanja dogadjaja
+[33m08d4d1b[m Napravljen InterestedEventsActivity
+[33mc272199[m Odradjen CreateEventActivity i sve potrebno za njega i jos neke dodatne sitne promjene u kodu
+[33m653c952[m Odradjen EventsFragment, filtriranje i prikaz liste
+[33m7d5fa5e[m Kreirana AppData klasa
+[33m50de20e[m Sitna promjena u klasi
+[33m6013565[m Nova Event Klasa
+[33mfd447ec[m Popravka Tomislavinih zamjerki
+[33m234f2b5[m Popravljena registracija i dodana funkcionalnost dugmetu Events
+[33mea5dd34[m Popravljena registracija, dodana funkcionalnost za Events dugme i popravljene jos neke stvari
+[33mada4de3[m Realizovan PasswordActivity i EndSession logika
+[33m61a17dd[m Napravljen ProfileActivity
+[33ma896aed[m Odrađeni InterestedEventsActivity i AttendingEventsActivity i napravljene onClick metode za respektivnu dugmad.
+[33m30ee431[m Popravljena registracija, malo editovano.
+[33m28423f1[m Realizovan MyEvents fragment i dodan u EventsActivity
+[33m3d088ee[m Update-ovan prethodno dodan activity
+[33ma3354a6[m Dodan activity nakon uspesnog login-a
+[33m50a54d0[m Implementirane login i register forma sa svim potrebnim poljima.
+[33m7c6d533[m Dodan početni ekran aplikacije
+[33mc09c37f[m Prvi commit PiARS projekta
