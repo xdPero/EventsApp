@@ -6,13 +6,15 @@ import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "EventsApp.db";
-    private static final int DATABASE_VERSION = 6;
+    private static final int DATABASE_VERSION = 7;
 
     // users tabela
     public static final String TABLE_USERS = "users";
@@ -83,7 +85,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 + COL_EVENT_CAPACITY + " INTEGER DEFAULT 0, "
                 + COL_EVENT_ATTENDEES + " INTEGER DEFAULT 0, "
                 + COL_EVENT_AVG_RATING + " REAL DEFAULT 0, "
-                + COL_EVENT_RATINGS_COUNT + " INTEGER DEFAULT 0"
+                + COL_EVENT_RATINGS_COUNT + " INTEGER DEFAULT 0, "
+                + "expired INTEGER DEFAULT 0"
                 + ");";
         sqLiteDatabase.execSQL(CREATE_EVENTS_TABLE);
 
@@ -454,7 +457,22 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         cv.put(COL_EVENT_AVG_RATING, averageRating);
         cv.put(COL_EVENT_RATINGS_COUNT, ratingCount);
 
-        int rows = db.update(TABLE_EVENTS, cv,  "server_id=?", new String[]{serverId});
+        // Provjeri da li event već postoji i da li je expired
+        Cursor expiredCursor = db.rawQuery(
+                "SELECT expired FROM " + TABLE_EVENTS + " WHERE " + COL_EVENT_SERVER_ID + " = ?",
+                new String[]{serverId});
+        int existingExpired = 0;
+        boolean exists = false;
+        if (expiredCursor != null && expiredCursor.moveToFirst()) {
+            existingExpired = expiredCursor.getInt(0);
+            exists = true;
+            expiredCursor.close();
+        }
+
+        // Sačuvaj expired status — ne smijemo ga prepisati sa DEFAULT 0
+        cv.put("expired", existingExpired);
+
+        int rows = db.update(TABLE_EVENTS, cv, "server_id=?", new String[]{serverId});
         if (rows == 0) {
             result = db.insertWithOnConflict(TABLE_EVENTS, null, cv, SQLiteDatabase.CONFLICT_REPLACE);
         }
@@ -521,14 +539,15 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
         db.execSQL("DELETE FROM " + TABLE_EVENTS +
                 " WHERE " + COL_EVENT_ID + " NOT IN (SELECT DISTINCT " + COL_ATT_EVENT_ID + " FROM " + TABLE_ATTENDANCE + ")" +
-                " AND " + COL_EVENT_ID + " NOT IN (SELECT DISTINCT " + COL_RATING_EVENT_ID + " FROM " + TABLE_RATINGS + ")");
+                " AND " + COL_EVENT_ID + " NOT IN (SELECT DISTINCT " + COL_RATING_EVENT_ID + " FROM " + TABLE_RATINGS + ")" +
+                " AND expired = 0");
     }
 
     public void deleteEventsByCategory(String category) {
         SQLiteDatabase db = this.getWritableDatabase();
         try {
             db.execSQL("PRAGMA foreign_keys = OFF;");
-            db.delete(TABLE_EVENTS, COL_EVENT_CATEGORY + " = ?", new String[]{category});
+            db.delete(TABLE_EVENTS, COL_EVENT_CATEGORY + " = ? AND expired = 0", new String[]{category});
             db.execSQL("PRAGMA foreign_keys = ON;");
         } catch (Exception e) {
             e.printStackTrace();
@@ -659,6 +678,107 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
         return id;
     }
+
+    public void deleteEvent(int eventId)
+    {
+        SQLiteDatabase db =
+                this.getWritableDatabase();
+
+        db.delete(TABLE_EVENTS, COL_EVENT_ID + "=?", new String[]{String.valueOf(eventId)});
+    }
+    private void deleteEventFromServer(String serverEventId)
+    {
+        new Thread(() -> {
+
+            HttpURLConnection connection = null;
+
+            try {
+
+                URL url = new URL("http://127.0.0.1:3000/events/" + serverEventId);
+
+                connection = (HttpURLConnection) url.openConnection();
+
+                connection.setRequestMethod("DELETE");
+
+                int responseCode = connection.getResponseCode();
+                android.util.Log.e(
+                        "DELETE_EVENT",
+                        "response = " + responseCode);
+            }
+            catch (Exception e)
+            {
+                e.printStackTrace();
+            }
+            finally
+            {
+                if (connection != null)
+                {
+                    connection.disconnect();
+                }
+            }
+
+        }).start();
+    }
+
+
+    public void deleteEventIfNobodyAttends(int eventId)
+    {
+        SQLiteDatabase db = this.getWritableDatabase();
+
+        String query =
+                "SELECT COUNT(*) FROM " + TABLE_ATTENDANCE +
+                        " WHERE " + COL_ATT_EVENT_ID + " = ?" +
+                        " AND " + COL_ATT_PRESENCE + " = 'PRISUSTVUJE'";
+
+        Cursor c = db.rawQuery(query,
+                new String[]{String.valueOf(eventId)});
+
+        int brojPrisutnih = 0;
+
+        if (c.moveToFirst()) {
+            brojPrisutnih = c.getInt(0);
+        }
+
+        c.close();
+
+        if (brojPrisutnih == 0) {
+            db.delete(TABLE_RATINGS, COL_RATING_EVENT_ID + "=?", new String[]{String.valueOf(eventId)});
+            db.delete(TABLE_ATTENDANCE, COL_ATT_EVENT_ID + "=?", new String[]{String.valueOf(eventId)});
+            int rows = db.delete(TABLE_EVENTS, COL_EVENT_ID + "=?", new String[]{String.valueOf(eventId)});
+            android.util.Log.e("DELETE_EVENT", "Obrisano događaja = " + rows);
+        }
+    }
+
+
+    public boolean isExpiredEvent(int eventId)
+    {
+        SQLiteDatabase db = this.getReadableDatabase();
+
+        Cursor cursor = db.query(TABLE_EVENTS, new String[]{"expired"}, COL_EVENT_ID + "=?",
+                new String[]{String.valueOf(eventId)}, null, null, null);
+
+        boolean expired = false;
+
+        if (cursor.moveToFirst())
+        {
+            expired = cursor.getInt(0) == 1;
+        }
+
+        cursor.close();
+
+        return expired;
+    }
+
+    public void markEventAsExpired(int eventId)
+    {
+        SQLiteDatabase db = this.getWritableDatabase();
+        ContentValues values = new ContentValues();
+        values.put("expired", 1);
+        db.update(TABLE_EVENTS, values, COL_EVENT_ID + "=?", new String[]{String.valueOf(eventId)});
+    }
+
+
+
 
 
 

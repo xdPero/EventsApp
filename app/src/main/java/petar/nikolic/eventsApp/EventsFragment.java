@@ -38,6 +38,7 @@ public class EventsFragment extends Fragment {
     private Button concertDugme;
     private Button sportDugme;
     private Button kreirajEvent;
+    public static EventsFragment instance;
 
     private final String SERVER_URL_BASE = "http://127.0.0.1:3000";
 
@@ -47,10 +48,11 @@ public class EventsFragment extends Fragment {
         View view = inflater.inflate(R.layout.fragment_events, container, false);
         ListView listView = view.findViewById(R.id.listaDogadjaja);
 
+        instance = this;
         dbHelper = new DatabaseHelper(getContext());
         if (getArguments() != null) {
             serverUserId = getArguments().getString("userId");
-             username = getArguments().getString("username");
+            username = getArguments().getString("username");
             if (username != null) {
                 userId = dbHelper.getUserIdByUsername(username);
             } else {
@@ -62,8 +64,8 @@ public class EventsFragment extends Fragment {
         adapter = new EventAdapter(getContext(), userId);
         listView.setAdapter(adapter);
 
-        List<Event> events = dbHelper.getSortedEvents();
-        adapter.setEvents(events);
+
+        adapter.setEvents(dbHelper.getSortedEvents());
 
         sveDugme = view.findViewById(R.id.sveDugme);
         partyDugme = view.findViewById(R.id.partyDugme);
@@ -105,20 +107,15 @@ public class EventsFragment extends Fragment {
 
                 Intent intent = new Intent(getActivity(), EventDetailsActivity.class);
 
-                // 1. ID događaja
                 intent.putExtra("eventId", selectedEvent.getId());
+                intent.putExtra("serverEventId", dbHelper.getServerEventIdByLocalId(selectedEvent.getId()));
 
-                // 2. SERVER_USER_ID (String) - čupamo iz fragmenta ili aktivnosti
                 String ispravanServerUserId = serverUserId;
                 if ((ispravanServerUserId == null || ispravanServerUserId.isEmpty()) && getActivity() instanceof EventsActivity) {
                     ispravanServerUserId = ((EventsActivity) getActivity()).userId;
                 }
                 intent.putExtra("userId", ispravanServerUserId);
-
-                // 3. Username
                 intent.putExtra("username", username);
-
-                // 4. Lokalni ID (int)
                 intent.putExtra("localUserId", userId);
 
                 startActivity(intent);
@@ -191,8 +188,10 @@ public class EventsFragment extends Fragment {
         }
     }
 
-    public void onResume() {
+    public void onResume()
+    {
         super.onResume();
+        refreshList();
         osveziDogadjajeSaServera(null);
     }
 
@@ -311,4 +310,30 @@ public class EventsFragment extends Fragment {
             });
         }
     }
+
+    public void refreshList()
+    {
+        if (adapter != null)
+        {
+            adapter.setEvents(
+                    dbHelper.getSortedEvents());
+
+            adapter.notifyDataSetChanged();
+
+            android.util.Log.e(
+                    "EVENTS_FRAGMENT",
+                    "Lista osvežena");
+        }
+    }
+
+    public void refreshEvents()
+    {
+        adapter.setEvents(dbHelper.getSortedEvents());
+
+        android.util.Log.e(
+                "EVENTS_FRAGMENT",
+                "Lista osvezena");
+    }
+
+
 }

@@ -1,6 +1,10 @@
 package petar.nikolic.eventsApp;
 
 import androidx.appcompat.app.AppCompatActivity;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
@@ -26,7 +30,24 @@ public class EventDetailsActivity extends AppCompatActivity {
     private int free;
 
     private TextView tvFreeSlots;
+    private Button btnAtt;
     private final String SERVER_URL_BASE = "http://127.0.0.1:3000";
+
+    private final BroadcastReceiver expiredReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            int expiredId = intent.getIntExtra("eventId", -1);
+            if (expiredId == eventId && btnAtt != null) {
+                btnAtt.setEnabled(false);
+                btnAtt.setClickable(false);
+                btnAtt.setAlpha(0.5f);
+                btnAtt.setText("ISTEKAO ROK");
+                Toast.makeText(EventDetailsActivity.this,
+                        "Rok za prijavu na ovaj događaj je istekao!",
+                        Toast.LENGTH_LONG).show();
+            }
+        }
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -34,30 +55,24 @@ public class EventDetailsActivity extends AppCompatActivity {
         setContentView(R.layout.activity_event_details);
         dbHelper = new DatabaseHelper(this);
         eventId = getIntent().getIntExtra("eventId", -1);
+        String serverEventId = getIntent().getStringExtra("serverEventId");
+        if (serverEventId != null && !serverEventId.isEmpty()) {
+            int freshId = dbHelper.getLocalEventIdByServerId(serverEventId);
+            if (freshId != -1) {
+                eventId = freshId;
+            }
+        }
         serverUserId = getIntent().getStringExtra("userId");
         String username = getIntent().getStringExtra("username");
         localUserId = getIntent().getIntExtra("localUserId", -1);
 
 
-        android.util.Log.e(
-                "DEBUG_ACTIVITY",
-                "eventId = " + eventId);
-
-        android.util.Log.e(
-                "DEBUG_ACTIVITY",
-                "serverUserId = " + serverUserId);
-
-        android.util.Log.e(
-                "DEBUG_ACTIVITY",
-                "username = " + username);
-
-        android.util.Log.e(
-                "DEBUG_ACTIVITY",
-                "localUserId = " + localUserId);
+        android.util.Log.e("DEBUG_ACTIVITY", "eventId = " + eventId);
+        android.util.Log.e("DEBUG_ACTIVITY", "serverUserId = " + serverUserId);
+        android.util.Log.e("DEBUG_ACTIVITY", "username = " + username);
+        android.util.Log.e("DEBUG_ACTIVITY", "localUserId = " + localUserId);
 
 
-
-        // Ako lokalni ID nije stigao direktno, potraži preko username-a
         if (localUserId == -1 && username != null && !username.isEmpty()) {
             localUserId = dbHelper.getUserIdByUsername(username);
         }
@@ -74,6 +89,24 @@ public class EventDetailsActivity extends AppCompatActivity {
         }
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        registerReceiver(expiredReceiver, new IntentFilter("EVENT_EXPIRED"));
+        if (btnAtt != null && dbHelper.isExpiredEvent(eventId)) {
+            btnAtt.setEnabled(false);
+            btnAtt.setClickable(false);
+            btnAtt.setAlpha(0.5f);
+            btnAtt.setText("ISTEKAO ROK");
+        }
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        unregisterReceiver(expiredReceiver);
+    }
+
     private void setupUI() {
         ImageView iv = findViewById(R.id.slikaEventa);
         TextView tvTitle = findViewById(R.id.imeDogadjajaLista);
@@ -86,31 +119,14 @@ public class EventDetailsActivity extends AppCompatActivity {
         tvFreeSlots = findViewById(R.id.slobodnaMesta);
 
         Button btnInt = findViewById(R.id.btnInterested);
-        Button btnAtt = findViewById(R.id.btnAttending);
+        btnAtt = findViewById(R.id.btnAttending);
 
-        long expirationTime =
-                getSharedPreferences(
-                        "exclusive_event",
-                        MODE_PRIVATE)
-                        .getLong(
-                                "expirationTime",
-                                0);
-
-        String exclusiveName =
-                getSharedPreferences(
-                        "exclusive_event",
-                        MODE_PRIVATE)
-                        .getString(
-                                "eventName",
-                                "");
-
-        if(currentEvent.getName().equals(exclusiveName))
+        if (registrationExpired())
         {
-            if(System.currentTimeMillis() > expirationTime)
-            {
-                btnAtt.setEnabled(false);
-                btnAtt.setText("ISTEKAO ROK");
-            }
+            btnAtt.setEnabled(false);
+            btnAtt.setClickable(false);
+            btnAtt.setAlpha(0.5f);
+            btnAtt.setText("ISTEKAO ROK");
         }
 
         iv.setImageResource(currentEvent.getImageResId());
@@ -146,36 +162,13 @@ public class EventDetailsActivity extends AppCompatActivity {
 
     private void saljiPrisustvoNaServer(final String tipStatusa) {
 
-        android.util.Log.e("ATTENDING_DEBUG", "Kliknut " + tipStatusa);
-
-        long expirationTime =
-                getSharedPreferences(
-                        "exclusive_event",
-                        MODE_PRIVATE)
-                        .getLong(
-                                "expirationTime",
-                                0);
-
-        String exclusiveName =
-                getSharedPreferences(
-                        "exclusive_event",
-                        MODE_PRIVATE)
-                        .getString(
-                                "eventName",
-                                "");
-
-        if (currentEvent.getName().equals(exclusiveName)
-                && System.currentTimeMillis() > expirationTime)
+        if (registrationExpired())
         {
-            Toast.makeText(
-                            this,
-                            "Vrijeme za prijavu je isteklo",
-                            Toast.LENGTH_SHORT)
-                    .show();
+            Toast.makeText(this, "Vrijeme za prijavu je isteklo", Toast.LENGTH_SHORT).show();
 
             return;
         }
-
+        android.util.Log.e("ATTENDING_DEBUG", "Kliknut " + tipStatusa);
         final String serverEventId =
                 dbHelper.getServerEventIdByLocalId(eventId);
 
@@ -191,27 +184,15 @@ public class EventDetailsActivity extends AppCompatActivity {
 
         if (localUserId == -1 || serverUserId == null || serverEventId == null || serverUserId.isEmpty() || serverEventId.isEmpty())
         {
-            Toast.makeText(
-                        this,
-                            "Greška: Identifikatori korisnika ili događaja nisu ispravni!",
-                            Toast.LENGTH_SHORT)
-                    .show();
-
+            Toast.makeText(this, "Greška: Identifikatori korisnika ili događaja nisu ispravni!", Toast.LENGTH_SHORT).show();
             return;
         }
 
-        String trenutniStatus =
-                dbHelper.getUserAttendanceStatus(
-                        localUserId,
-                        eventId);
+        String trenutniStatus = dbHelper.getUserAttendanceStatus(localUserId, eventId);
 
         if ("PRISUSTVUJE".equals(trenutniStatus))
         {
-            Toast.makeText(
-                            this,
-                            getString(R.string.vecPrijavljeni),
-                            Toast.LENGTH_SHORT)
-                    .show();
+            Toast.makeText(this, getString(R.string.vecPrijavljeni), Toast.LENGTH_SHORT).show();
 
             return;
         }
@@ -219,11 +200,7 @@ public class EventDetailsActivity extends AppCompatActivity {
         if ("ZAINTERESOVAN".equals(trenutniStatus)
                 && tipStatusa.equals("ZAINTERESOVAN"))
         {
-            Toast.makeText(
-                            this,
-                            getString(R.string.vecZainteresovan),
-                            Toast.LENGTH_SHORT)
-                    .show();
+            Toast.makeText(this, getString(R.string.vecZainteresovan), Toast.LENGTH_SHORT).show();
 
             return;
         }
@@ -233,11 +210,7 @@ public class EventDetailsActivity extends AppCompatActivity {
                 && (currentEvent.getCapacity()
                 - currentEvent.getAttendingCount()) <= 0)
         {
-            Toast.makeText(
-                            this,
-                            getString(R.string.nemaSlobodnih),
-                            Toast.LENGTH_SHORT)
-                    .show();
+            Toast.makeText(this, getString(R.string.nemaSlobodnih), Toast.LENGTH_SHORT).show();
 
             return;
         }
@@ -306,10 +279,7 @@ public class EventDetailsActivity extends AppCompatActivity {
 
                                 if (tipStatusa.equals("ZAINTERESOVAN"))
                                 {
-                                    boolean uspeh =
-                                            dbHelper.setInterestedStatus(
-                                                    localUserId,
-                                                    eventId);
+                                    boolean uspeh = dbHelper.setInterestedStatus(localUserId, eventId);
 
                                     if (uspeh)
                                     {
@@ -332,17 +302,11 @@ public class EventDetailsActivity extends AppCompatActivity {
                                                     currentEvent.getCapacity(),
                                                     currentEvent.getAttendingCount());
 
-                                    android.util.Log.e(
-                                            "ATTENDING_DEBUG",
-                                            "rezultat = " + rezultat);
+                                    android.util.Log.e("ATTENDING_DEBUG", "rezultat = " + rezultat);
 
                                     if ("SUCCESS".equals(rezultat))
                                     {
-                                        Toast.makeText(
-                                                        EventDetailsActivity.this,
-                                                        getString(R.string.uspesnaPrijava),
-                                                        Toast.LENGTH_SHORT)
-                                                .show();
+                                        Toast.makeText(EventDetailsActivity.this, getString(R.string.uspesnaPrijava), Toast.LENGTH_SHORT).show();
                                     }
 
                                     finish();
@@ -353,12 +317,7 @@ public class EventDetailsActivity extends AppCompatActivity {
                     else
                     {
                         runOnUiThread(() ->
-                                Toast.makeText(
-                                                EventDetailsActivity.this,
-                                                "Server odbio registraciju. Kod: "
-                                                        + responseCode,
-                                                Toast.LENGTH_SHORT)
-                                        .show());
+                                Toast.makeText(EventDetailsActivity.this, "Server odbio registraciju. Kod: " + responseCode, Toast.LENGTH_SHORT).show());
                     }
 
                 }
@@ -384,5 +343,11 @@ public class EventDetailsActivity extends AppCompatActivity {
         });
 
         networkThread.start();
+    }
+
+
+    private boolean registrationExpired()
+    {
+        return dbHelper.isExpiredEvent(eventId);
     }
 }

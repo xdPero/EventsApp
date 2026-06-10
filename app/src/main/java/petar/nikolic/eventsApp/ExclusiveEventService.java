@@ -2,6 +2,7 @@ package petar.nikolic.eventsApp;
 
 import android.app.Service;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Binder;
 import android.os.Handler;
 import android.os.IBinder;
@@ -20,18 +21,13 @@ import java.util.Random;
 public class ExclusiveEventService extends Service {
 
     private final IBinder binder = new LocalBinder();
-
-    private static final long EVENT_INTERVAL = 2 * 60 * 1000;
-    private static final long REGISTRATION_WINDOW = 30 * 1000;
-
+    private static final long EVENT_INTERVAL = 1440 * 60 * 1000;
+    private static final long REGISTRATION_WINDOW = 300 * 1000;
     private Handler handler;
-
     public class LocalBinder extends Binder {
-
         public ExclusiveEventService getService() {
             return ExclusiveEventService.this;
         }
-
     }
 
     @Override
@@ -42,12 +38,8 @@ public class ExclusiveEventService extends Service {
     @Override
     public void onCreate() {
         super.onCreate();
-
-
         android.util.Log.e("geng", "SERVICE POKRENUT");
-
         handler = new Handler();
-
         handler.post(eventRunnable);
     }
 
@@ -55,18 +47,14 @@ public class ExclusiveEventService extends Service {
 
         @Override
         public void run() {
-
             createExclusiveEvent();
-
             handler.postDelayed(this, EVENT_INTERVAL);
         }
 
     };
 
     private void createExclusiveEvent() {
-
         android.util.Log.e("geng", "createExclusiveEvent pozvan");
-
         Thread networkThread = new Thread(() -> {
 
             HttpURLConnection connection = null;
@@ -95,7 +83,7 @@ public class ExclusiveEventService extends Service {
                 String[] locations = {
                         "Novi Sad",
                         "Beograd",
-                        "Niš",
+                        "Nis",
                         "Kragujevac",
                         "Subotica"
                 };
@@ -136,10 +124,7 @@ public class ExclusiveEventService extends Service {
                 os.close();
 
                 int responseCode = connection.getResponseCode();
-
                 android.util.Log.e("geng", "Response code = " + responseCode);
-
-
                 if (responseCode == HttpURLConnection.HTTP_OK || responseCode == HttpURLConnection.HTTP_CREATED)
                 {
                     java.io.BufferedReader reader =
@@ -147,11 +132,8 @@ public class ExclusiveEventService extends Service {
                                     new java.io.InputStreamReader(
                                             connection.getInputStream()));
 
-                    StringBuilder responseBuilder =
-                            new StringBuilder();
-
+                    StringBuilder responseBuilder = new StringBuilder();
                     String line;
-
                     while ((line = reader.readLine()) != null)
                     {
                         responseBuilder.append(line);
@@ -205,20 +187,12 @@ public class ExclusiveEventService extends Service {
                                     0);
 
                     long localId = dbHelper.insertEvent(event, serverEventId);
-                    android.util.Log.e(
-                            "DEBUG_EVENT",
-                            "localEventId = "
-                                    + localId);
-
-                    Handler mainHandler =
-                            new Handler(
-                                    Looper.getMainLooper());
+                    android.util.Log.e("DEBUG_EVENT", "localEventId = " + localId);
+                    Handler mainHandler = new Handler(Looper.getMainLooper());
 
                     mainHandler.post(() -> {
 
-                        NotificationHelper.showNewEventNotification(
-                                ExclusiveEventService.this,
-                                eventName);
+                        NotificationHelper.showNewEventNotification(ExclusiveEventService.this, eventName);
 
                         getSharedPreferences(
                                 "exclusive_event",
@@ -233,8 +207,7 @@ public class ExclusiveEventService extends Service {
                                                 + REGISTRATION_WINDOW)
                                 .apply();
 
-                        startCountdown(
-                                eventName);
+                        startCountdown(eventName);
 
                     });
                 }
@@ -270,28 +243,82 @@ public class ExclusiveEventService extends Service {
             @Override
             public void run()
             {
-                long remaining =
-                        endTime - System.currentTimeMillis();
-
+                long remaining = endTime - System.currentTimeMillis();
                 if (remaining > 0)
                 {
-                    NotificationHelper.updateCountdownNotification(
-                            ExclusiveEventService.this,
-                            eventName,
-                            remaining);
-
-                    countdownHandler.postDelayed(
-                            this,
-                            1000);
+                    NotificationHelper.updateCountdownNotification(ExclusiveEventService.this, eventName, remaining);
+                    countdownHandler.postDelayed(this, 1000);
                 }
                 else
                 {
-                    NotificationHelper.showExpiredNotification(
-                            ExclusiveEventService.this);
+                    DatabaseHelper dbHelper = new DatabaseHelper(ExclusiveEventService.this);
+                    String eventName =
+                            getSharedPreferences(
+                                    "exclusive_event",
+                                    MODE_PRIVATE)
+                                    .getString(
+                                            "eventName",
+                                            "");
+
+                    int eventId = dbHelper.getEventIdByName(eventName);
+                    SharedPreferences prefs =
+                            getSharedPreferences(
+                                    "user_data",
+                                    MODE_PRIVATE);
+                    String username = prefs.getString("username", "");
+                    int localUserId = dbHelper.getUserIdByUsername(username);
+                    String status = dbHelper.getUserAttendanceStatus(localUserId, eventId);
+                    android.util.Log.e("EXCLUSIVE_EVENT", "status = " + status);
+                    dbHelper.markEventAsExpired(eventId);
+                    android.util.Log.e("EXCLUSIVE_EVENT", "Dogadjaj zakljucan");
+                    boolean expired = dbHelper.isExpiredEvent(eventId);
+
+                    android.util.Log.e("EXCLUSIVE_EVENT", "expired = " + expired);
+                    Intent expiredIntent = new Intent("EVENT_EXPIRED");
+                    expiredIntent.putExtra("eventId", eventId);
+                    sendBroadcast(expiredIntent);
+
+
+                    NotificationHelper.showExpiredNotification(ExclusiveEventService.this);
                 }
             }
         };
         countdownHandler.post(runnable);
+    }
+
+
+    private void deleteEventFromServer(String serverEventId)
+    {
+        new Thread(() -> {
+
+            HttpURLConnection connection = null;
+
+            try {
+
+                URL url = new URL("http://127.0.0.1:3000/events/" + serverEventId);
+
+                connection = (HttpURLConnection) url.openConnection();
+
+                connection.setRequestMethod("DELETE");
+
+                int responseCode = connection.getResponseCode();
+                android.util.Log.e(
+                        "DELETE_EVENT",
+                        "response = " + responseCode);
+            }
+            catch (Exception e)
+            {
+                e.printStackTrace();
+            }
+            finally
+            {
+                if (connection != null)
+                {
+                    connection.disconnect();
+                }
+            }
+
+        }).start();
     }
 
 }
